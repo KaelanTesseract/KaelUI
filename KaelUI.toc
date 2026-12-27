@@ -4,6 +4,7 @@
 ## Author: KaelanTesseract
 ## Version: @project-version@
 ## SavedVariables: KaelUIDB
+## X-Curse-Project-ID: 1910609
 ## X-License: MIT
 ## X-Website: https://github.com/KaelanTesseract/KaelUI
 ## IconTexture: Interface\AddOns\KaelUI\media\icon
