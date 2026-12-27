@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: KaelUI: Map
+## Notes: The minimap, the state of your equipment, free bag slots and the quest list in KaelUI's looks.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Map.lua
+State.lua
+Gold.lua
+Friends.lua
+Quests.lua
+Dungeon.lua
+Addons.lua
+Queue.lua
+Start.lua

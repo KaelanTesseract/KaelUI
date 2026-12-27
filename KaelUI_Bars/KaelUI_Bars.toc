@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: KaelUI: Bars
+## Notes: Blizzard's action bars, menu and bags in KaelUI's looks, with bars that fade out.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Arrange.lua
+Buttons.lua
+Totems.lua
+Menu.lua
+Fade.lua

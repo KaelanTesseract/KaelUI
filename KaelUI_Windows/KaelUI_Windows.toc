@@ -1,0 +1,54 @@
+## Interface: 16001
+## Title: KaelUI: Windows
+## Notes: Vendor, loot, rolling for loot, quests, conversations and the character in windows of our own.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Frame.lua
+Goods.lua
+Vendor.lua
+Loot.lua
+Rolls.lua
+Quests.lua
+Talk.lua
+Character.lua
+Details.lua
+Sets.lua
+CharacterWindow.lua
+Spells.lua
+Talents.lua
+SpellWindow.lua
+QuestLog.lua
+QuestWindow.lua
+MapWindow.lua
+MapFlights.lua
+People.lua
+PeopleWindow.lua
+Prices.lua
+Crafts.lua
+Missing.lua
+CraftWindow.lua
+Market.lua
+MarketWindow.lua
+Trainer.lua
+Inspect.lua
+Vault.lua
+Groups.lua
+GroupsWindow.lua
+Mounts.lua
+Wardrobe.lua
+MountWindow.lua
+MountPick.lua
+ReadyCheck.lua
+PartyPanel.lua
+Macros.lua
+Calendar.lua
+Legacy.lua
+LegacyTree.lua
+Mog.lua
+MogWindow.lua
+Start.lua

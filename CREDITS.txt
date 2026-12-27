@@ -1,0 +1,22 @@
+KaelUI: what comes from others
+
+Font
+  Barlow Condensed, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1 (media/fonts/OFL.txt).
+
+Fishing guide: what bites where (KaelUI_Fishing/Catches.lua)
+  Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+  Source: https://github.com/JIVESCORP/eg-link-output-wowf
+  Changed: only the fishing catches, added up over all builds.
+
+Gear score
+  The numbers of GearScoreLite by Mirrikat45, as TacoTip by kebabstorm (MIT) uses them.
+
+Ways (KaelUI_Paths)
+  Computed from the ground of the game. World of Warcraft and its world belong to Blizzard Entertainment;
+  the MIT license of KaelUI doesn't cover this data.
+
+Pictures
+  All pictures in media/ are drawn for KaelUI. Icons and models of the game come from the game itself.
+
+KaelUI is not made or endorsed by Blizzard Entertainment.

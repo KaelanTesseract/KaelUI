@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: KaelUI: Game windows
+## Notes: The game's other windows (spells, map, guild, auctions, professions and more) in the colours of KaelUI.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Rules.lua
+Pieces.lua
+Walk.lua
+List.lua
+Guests.lua
+Trade.lua
+Menus.lua
+Start.lua

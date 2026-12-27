@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: KaelUI: Chat
+## Notes: Blizzard's chat in KaelUI's looks, with a tab for each person who whispers.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Row.lua
+Fade.lua
+Links.lua
+Chat.lua
+Tabs.lua

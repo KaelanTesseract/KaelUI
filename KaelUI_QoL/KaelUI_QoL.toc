@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: KaelUI: Quality of Life
+## Notes: Small helpers, each switched on by itself: sells junk, repairs.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Helpers.lua
+Quests.lua
+Travel.lua
+Flight.lua
+FlightViews.lua
+Group.lua
+Layer.lua
+Everyday.lua
+Restock.lua
+Feed.lua
+Zone.lua
+Boss.lua
+Away.lua
+AwayViews.lua
+RadarReach.lua
+Radar.lua
+Way.lua
+WayFind.lua
+WayRoute.lua
+WayArrow.lua
+WayTrail.lua
+BookList.lua
+Books.lua
+BookPick.lua
+Vendor.lua

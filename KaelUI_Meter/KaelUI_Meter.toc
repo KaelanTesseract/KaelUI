@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: KaelUI: Damage and Threat
+## Notes: Damage, healing and threat above the menu in the lower right corner.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Data.lua
+Threat.lua
+List.lua
+Panel.lua
+Start.lua

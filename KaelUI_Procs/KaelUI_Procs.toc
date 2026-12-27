@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: KaelUI: Procs
+## Notes: Light around your character while a proc is ready: a spell that is free, instant or faster for once, or one that can be used now.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Watch.lua
+Looks.lua
+Aura.lua

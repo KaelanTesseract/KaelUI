@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: KaelUI: Group
+## Notes: Party and raid frames in three looks.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Cell.lua
+Effects.lua
+Reading.lua
+Headers.lua
+Clicks.lua
+Card.lua
+Example.lua
+Start.lua

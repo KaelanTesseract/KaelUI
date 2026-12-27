@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: KaelUI - Options
+## Notes: KaelUI's window: addon manager, characters and settings. Loaded when opened.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## LoadOnDemand: 1
+## X-License: MIT
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Pieces.lua
+Window.lua
+Card.lua
+AddonList.lua
+Characters.lua
+General.lua
+Look.lua
+Profiles.lua
+Bars.lua
+Supplies.lua
+Meter.lua
+Nameplates.lua
+Group.lua
+Clicks.lua
+Auras.lua
+Remind.lua
+Procs.lua
+Bags.lua
+Mail.lua
+Windows.lua
+Skins.lua
+Chat.lua
+QoL.lua
+Restock.lua
+Flight.lua
+Away.lua
+Feed.lua
+Zone.lua
+Boss.lua
+Radar.lua
+Way.lua
+Books.lua
+Fishing.lua
+Welcome.lua

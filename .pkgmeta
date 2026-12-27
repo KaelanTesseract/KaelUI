@@ -1,0 +1,32 @@
+package-as: KaelUI
+
+manual-changelog: CHANGELOG.md
+
+ignore:
+  - README.md
+  - tests
+  - docs
+  - prototype
+  - tools
+  - media/listing
+
+move-folders:
+  KaelUI/KaelUI_UnitFrames: KaelUI_UnitFrames
+  KaelUI/KaelUI_Options: KaelUI_Options
+  KaelUI/KaelUI_Chat: KaelUI_Chat
+  KaelUI/KaelUI_Bars: KaelUI_Bars
+  KaelUI/KaelUI_Map: KaelUI_Map
+  KaelUI/KaelUI_Meter: KaelUI_Meter
+  KaelUI/KaelUI_Nameplates: KaelUI_Nameplates
+  KaelUI/KaelUI_Bags: KaelUI_Bags
+  KaelUI/KaelUI_QoL: KaelUI_QoL
+  KaelUI/KaelUI_Buffs: KaelUI_Buffs
+  KaelUI/KaelUI_Tooltips: KaelUI_Tooltips
+  KaelUI/KaelUI_Mail: KaelUI_Mail
+  KaelUI/KaelUI_Windows: KaelUI_Windows
+  KaelUI/KaelUI_Skins: KaelUI_Skins
+  KaelUI/KaelUI_Group: KaelUI_Group
+  KaelUI/KaelUI_Supplies: KaelUI_Supplies
+  KaelUI/KaelUI_Fishing: KaelUI_Fishing
+  KaelUI/KaelUI_Procs: KaelUI_Procs
+  KaelUI/KaelUI_Paths: KaelUI_Paths

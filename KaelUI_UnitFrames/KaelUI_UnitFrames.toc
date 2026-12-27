@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: KaelUI: Unit Frames
+## Notes: Player, target, target of target and pet, with cast bars and effects.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Frame.lua
+CastBar.lua
+Auras.lua
+ClassExtras.lua
+Progress.lua
+HideBlizzard.lua
+Units.lua

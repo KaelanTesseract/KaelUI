@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: KaelUI: Buffs
+## Notes: Your buffs and debuffs beside the map, and a reminder of missing ones.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Buffs.lua
+Needs.lua
+Others.lua
+Choose.lua
+Fight.lua
+Remind.lua

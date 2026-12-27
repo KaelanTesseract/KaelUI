@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: KaelUI - Paths
+## Notes: Where one can walk: the map the quest arrow searches its ways on. Holds data only and loads when it is needed.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## LoadOnDemand: 1
+## X-Credits: Computed from the ground of the game; not covered by the MIT license. See CREDITS.txt in KaelUI.
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Azeroth.lua
+Kalimdor.lua

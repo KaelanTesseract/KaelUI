@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: KaelUI: Fishing
+## Notes: A fishing mode: one key casts and reels in, pole, lure and sound by themselves, a quiet screen and a guide to what bites where.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+## X-Credits: Catches: data from Efficient Games (https://efficient.games), licensed under CC BY 4.0.
+
+Catches.lua
+Waters.lua
+Spots.lua
+Share.lua
+Signs.lua
+Gear.lua
+Mode.lua
+Quiet.lua
+Bar.lua
+Guide.lua
+Start.lua

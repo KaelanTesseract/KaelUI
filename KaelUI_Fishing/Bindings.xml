@@ -1,0 +1,4 @@
+<Bindings>
+	<Binding name="KAELUI_FISH" category="ADDONS">if KaelUI.ToggleFishing then KaelUI:ToggleFishing() end</Binding>
+	<Binding name="KAELUI_FISHGUIDE" category="ADDONS">if KaelUI.ToggleFishGuide then KaelUI:ToggleFishGuide() end</Binding>
+</Bindings>

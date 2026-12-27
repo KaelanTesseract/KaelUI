@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: KaelUI: Consumables
+## Notes: A bar for food, drink, potions and everything else you use up; you choose which kinds.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Kinds.lua
+Bar.lua
+Choose.lua

@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: KaelUI: Mail
+## Notes: The mailbox in one window: letters, collecting and sending.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Letters.lua
+Collect.lua
+Letter.lua
+Names.lua
+Send.lua
+Book.lua
+Deposits.lua
+BookPage.lua
+Window.lua
+Start.lua

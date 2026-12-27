@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: KaelUI
+## Notes: A calm, light interface for WoW: Forever, with a built-in addon manager.
+## Author: KaelanTesseract
+## Version: @project-version@
+## SavedVariables: KaelUIDB
+## X-License: MIT
+## X-Website: https://github.com/KaelanTesseract/KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Core.lua
+Locale.lua
+Locales\deDE.lua
+DB.lua
+Style.lua
+Mover.lua
+Widgets.lua
+Designs.lua
+WindowParts.lua
+Short.lua
+UnitParts.lua
+Launcher.lua
+Profiles.lua
+AddonState.lua
+LoginCheck.lua
+ProfileSwitch.lua

@@ -1,0 +1,52 @@
+-- General settings: the login message, the language, moving the interface's parts.
+local _, O = ...
+local K = KaelUI
+local L = K.L
+local UI = K.UI
+
+O.AddTab("general", L["General"], function(page)
+	local function Label(text, y, width)
+		local label = UI.Text(page, "body")
+		label:SetPoint("TOPLEFT", page, "TOPLEFT", 4, y)
+		label:SetWidth(width or O.INNER - 170)
+		label:SetText(text)
+		O.Mark(page, text, y)
+	end
+	Label(L["Tell me at login if my addons differ from the profile"], -44, O.INNER - 50)
+	page.message = O.Switch(page, function()
+		KaelUIDB.addons.quiet = not KaelUIDB.addons.quiet or nil
+		page.Refresh()
+	end)
+	page.message:SetPoint("TOPRIGHT", page, "TOPRIGHT", -2, -48)
+
+	Label(L["Size of the displays"], -112)
+	page.size = O.Dropdown(page, function()
+		return { { text = L["Small"], value = 0.6 }, { text = L["Normal"], value = 0.72 }, { text = L["Large"], value = 0.85 }, { text = L["Very large"], value = 1 } }
+	end, function() return K:GetDB("UnitFrames").scale end, function(value)
+		K:GetDB("UnitFrames").scale = value
+		K:RefreshStyle()
+	end)
+	page.size:SetWidth(150)
+	page.size:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -106)
+
+	Label(L["Language (after /reload)"], -156)
+	page.language = O.Dropdown(page, function()
+		return { { text = L["The game's"], value = false }, { text = "Deutsch", value = "deDE" }, { text = "English", value = "enUS" } }
+	end, function() return KaelUIDB.language or false end, function(value) K:SetLanguage(value or nil) end)
+	page.language:SetWidth(150)
+	page.language:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -150)
+
+	page.move = UI.Button(page, L["Move the interface's parts"], function()
+		O.window:Hide()
+		K:SetMoving(true)
+	end)
+	page.move:SetWidth(O.INNER)
+	O.Mark(page, L["Move the interface's parts"], -206)
+	page.move:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -206)
+
+	function page.Refresh()
+		page.message.Set(KaelUIDB.addons.quiet and "off" or "on")
+		page.language.Refresh()
+		page.size.Refresh()
+	end
+end)

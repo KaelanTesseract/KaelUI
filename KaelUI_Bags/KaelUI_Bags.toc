@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: KaelUI: Bags
+## Notes: All bags in one window: by kind, by bag or all together, with search, bag slots and keys.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Items.lua
+Slot.lua
+Window.lua
+Extras.lua
+Bank.lua
+Stock.lua
+Other.lua
+Dust.lua
+Start.lua

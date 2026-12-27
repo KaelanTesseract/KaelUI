@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="KAELUI_MOUNTS" header="KAELUI" category="ADDONS">KaelUI:PickMount()</Binding>
+	<Binding name="KAELUI_PETS" category="ADDONS">KaelUI:PickPet()</Binding>
+	<Binding name="KAELUI_TOYS" category="ADDONS">KaelUI:PickToy()</Binding>
+	<Binding name="KAELUI_BOOKS" category="ADDONS">if KaelUI.PickBook then KaelUI:PickBook() end</Binding>
+	<Binding name="KAELUI_LAYER" category="ADDONS">if KaelUI.PickLayer then KaelUI:PickLayer() end</Binding>
+	<Binding name="KAELUI_CLICKS" category="ADDONS">if KaelUI.ToggleClickCard then KaelUI:ToggleClickCard() end</Binding>
+</Bindings>

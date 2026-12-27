@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: KaelUI: Nameplates
+## Notes: Names and fine health lines over enemies, coloured by threat, with casts and your effects at the target.
+## Author: KaelanTesseract
+## Version: @project-version@
+## Dependencies: KaelUI
+## X-License: MIT
+## Group: KaelUI
+## IconTexture: Interface\AddOns\KaelUI\media\icon
+
+Colors.lua
+Plate.lua
+Target.lua
+Start.lua
