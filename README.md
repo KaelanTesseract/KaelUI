@@ -22,7 +22,10 @@ please [report](https://github.com/KaelanTesseract/KaelUI/issues) what is wrong 
 
 ## Installing
 
-Unpack the zip into `World of Warcraft\_forever_\Interface\AddOns`: all folders that begin with `KaelUI`, side by side. Restart the game. At the
+Get KaelUI from [CurseForge](https://www.curseforge.com/wow/addons/kaelui), with the CurseForge app or as a zip. The zip is also under
+[Releases](https://github.com/KaelanTesseract/KaelUI/releases).
+
+By hand: unpack the zip into `World of Warcraft\_forever_\Interface\AddOns`: all folders that begin with `KaelUI`, side by side. Restart the game. At the
 first start KaelUI asks a few questions. Switch off other addons that do the same (unit frames, bags, action bars).
 
 ## Using it
