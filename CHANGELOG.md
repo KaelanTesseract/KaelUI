@@ -2,10 +2,37 @@
 
 ## 0.1.1
 
-- Nameplates: your own effects (dots) now show over every enemy, not only over your target. The options also offer only the target, or none.
-- Experience bar: can show what your finished quests bring, and all quests in your log (Options, General).
-- Fishing guide: auction prices beside each catch, what a catch brings on average in each water, and "Best paid" puts the best waters first. The prices come from a full scan at the auction house.
-- Professions: "To the highest skill" unfolds a panel beside the window. It shows per profession which gear, enchantments and food add to the skill, where they come from, what you already have, and who teaches the next rank.
+After the update, restart the game once: `/reload` is not enough this time.
+
+### New: what is missing to the highest skill
+
+Where: the professions window, "To the highest skill" at the top right.
+
+- Shows for each profession how high your skill can go with gear, and how far you are.
+- Lists the gear and enchantments that are missing, with their bonus and where they come from. What you already have is listed on its own.
+- Shows who teaches your next rank and, where the spot is known, the way there.
+- Lists what helps for a while: lures, food and drink.
+- Sources that disagree are marked "Not certain".
+
+### Nameplates
+
+Where: Options, Nameplates, "My effects (dots)".
+
+- Your own effects now show over every enemy, not only over your target.
+- You can also choose only the target, or none.
+
+### Experience bar
+
+Where: Options, General. Both are off at first.
+
+- "XP of finished quests" shows what the quests bring that you can hand in.
+- "XP of the quest log" shows what all quests in your log bring.
+
+### Fishing guide
+
+- Auction prices beside each catch, and what a catch brings on average in each water.
+- "Best paid" puts the waters first that pay best.
+- The prices come from a full scan at the auction house.
 
 ## 0.1.0
 

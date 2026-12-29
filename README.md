@@ -20,6 +20,10 @@ Nearly every part can be switched off by itself.
 **Tested with priest and shaman.** Warrior, rogue, hunter, mage, warlock, paladin and druid haven't been played with it yet:
 please [report](https://github.com/KaelanTesseract/KaelUI/issues) what is wrong there.
 
+## What's new
+
+Every version and what it changed: [CHANGELOG.md](CHANGELOG.md).
+
 ## Installing
 
 Get KaelUI from [CurseForge](https://www.curseforge.com/wow/addons/kaelui), with the CurseForge app or as a zip. The zip is also under
