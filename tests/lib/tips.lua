@@ -56,6 +56,7 @@ return function(G)
 		return tip.written
 	end
 	AuraContainerInbound = { SetTooltipTextureSlice = function(o) assert(o.asset and o.color and o.anchorOffsets.left); G.effectTip = o end }
+	GetProfessions = GetProfessions or function() end
 	function UnitTokenFromGUID(guid) return guid == "wolf" and "target" or nil end
 	C_Item = C_Item or {}
 	function C_Item.GetItemInfo(item) if item == "blue" then return "Hammer", "[Hammer]", 3, 60, 58, "", "", G.stack or 1, "", 1, 71978 / (G.stack or 1) end end

@@ -26,7 +26,7 @@ return function(G)
 	function GetXPExhaustion() return G.rested end
 	function GetMaxPlayerLevel() return G.maxLevel end
 	function IsXPUserDisabled() return false end
-	C_Reputation = { GetWatchedFactionData = function() return G.faction end }
+	C_Reputation = { GetWatchedFactionData = function() return G.faction end, GetFactionDataByID = function() end }
 	FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL8 = "Friendly", "Exalted"
 	StatusTrackingBarManager = G.W.CreateFrame("Frame", "StatusTrackingBarManager", UIParent)
 	C_PetInfo = { GetPetHappiness = function() if G.mood then return G.mood, 100, 0 end end }

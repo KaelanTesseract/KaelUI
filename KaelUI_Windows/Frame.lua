@@ -53,7 +53,7 @@ function M.NameColor(text, quality)
 end
 
 -- What stands on the seal of a window (UI.Dress): one of our pictures, or the sign of somebody's class.
-local SIGNS = { calendar = "map_calendar", crafts = "menu_profession", groups = "menu_group", legacy = "menu_legacy", macros = "tab_general", market = "map_gold",
+local SIGNS = { calendar = "map_calendar", crafts = "menu_profession", groups = "menu_group", legacy = "menu_legacy", macros = "tab_general", market = "map_gold", plan = "menu_profession",
 	mog = "menu_collections", mounts = "map_mount", people = "map_friends", ready = "tab_group", spells = "menu_spellbook", talk = "tab_chat", trainer = "map_book", vault = "bag_bank",
 	vendor = "menu_store" }
 local WHOSE = { character = function() return (select(2, UnitClass("player"))) end, inspect = function() return M.InspectClass() end }

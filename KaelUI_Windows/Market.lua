@@ -7,6 +7,7 @@ local L = K.L
 local CUT = 0.95
 local LOST, TRIES = 12, 4 -- (seconds after which an answer of the full scan counts as lost; how often it is asked again)
 local NAME_FIRST = { { sortOrder = 0, reverseSort = false }, { sortOrder = 1, reverseSort = false } } -- (by price, then name)
+M.NAME_FIRST = NAME_FIRST
 local BUYOUT_FIRST = { { sortOrder = 4, reverseSort = false }, { sortOrder = 3, reverseSort = false } }
 
 local waiting -- the search that waits for its turn
@@ -50,6 +51,12 @@ local function Ask(fn)
 	Next()
 end
 
+function M.Queue(fn) -- (after what already waits)
+	table.insert(checks, 1, fn)
+	Next()
+end
+
+-- M.browsing: whose answer the game's search holds, "buy", "favorites" or "game" (its own favourites).
 -- ask: words, low, high, filters = { [number] = true }, category.
 function M.SearchMarket(ask)
 	M.StopScan() -- (its pages would be gone)
@@ -58,14 +65,9 @@ function M.SearchMarket(ask)
 	for filter in pairs(ask.filters) do filters[#filters + 1] = filter end
 	table.sort(filters)
 	Ask(function()
+		M.browsing = "buy"
 		C_AuctionHouse.SendBrowseQuery({ searchString = ask.words or "", sorts = NAME_FIRST, minLevel = ask.low, maxLevel = ask.high, filters = filters, itemClassFilters = ask.category and ask.category.filters })
 	end)
-end
-
-function M.SearchFavorites()
-	M.StopScan()
-	said = nil
-	Ask(function() C_AuctionHouse.SearchForFavorites(NAME_FIRST) end)
 end
 
 function M.AskOffers(key)
@@ -97,6 +99,8 @@ local function Share(entry) -- (how it compares with the usual price)
 	entry.usual, entry.share = usual, usual and days > 1 and entry.price and entry.price > 0 and entry.price / usual or nil
 	return entry
 end
+
+function M.Thing(key, entry) return Share(Thing(key, entry)) end
 
 function M.Found()
 	local list = {}
@@ -450,14 +454,23 @@ local SAYS = {
 	end,
 	AUCTION_HOUSE_BROWSE_RESULTS_UPDATED = function()
 		if scan then return ScanPage(C_AuctionHouse.GetBrowseResults()) end
+		if not M.PlanPricesFound() then M.FavoritesFound() end
 		M.MarketChanged(true)
 	end,
 	AUCTION_HOUSE_BROWSE_RESULTS_ADDED = function(results)
 		if scan then return ScanPage(results) end
+		if not M.PlanPricesFound() then M.FavoritesFound() end
 		M.MarketChanged(true)
 	end,
-	AUCTION_HOUSE_BROWSE_FAILURE = function() if not scan then Say(L["The search didn't work. Try again."], true) end end,
-	AUCTION_HOUSE_CLOSED = function() waiting, checks, deal, post, scan, said = nil, {}, nil, nil, nil, nil end,
+	AUCTION_HOUSE_BROWSE_FAILURE = function()
+		M.ForgetPlanPrices()
+		if not scan then Say(L["The search didn't work. Try again."], true) end
+	end,
+	AUCTION_HOUSE_CLOSED = function()
+		waiting, checks, deal, post, scan, said = nil, {}, nil, nil, nil, nil
+		M.ForgetFavoritePrices()
+		M.ForgetPlanPrices()
+	end,
 }
 for _, event in ipairs({ "ITEM_KEY_ITEM_INFO_RECEIVED", "ITEM_SEARCH_RESULTS_ADDED", "COMMODITY_SEARCH_RESULTS_ADDED", "OWNED_AUCTIONS_UPDATED",
 	"BIDS_UPDATED", "AUCTION_HOUSE_FAVORITES_UPDATED", "BAG_UPDATE_DELAYED", "PLAYER_MONEY" }) do

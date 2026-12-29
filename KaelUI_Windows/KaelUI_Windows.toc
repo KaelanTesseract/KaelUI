@@ -33,8 +33,13 @@ Crafts.lua
 Missing.lua
 Most.lua
 MostPanel.lua
+PlanData.lua
+Plan.lua
+PlanWindow.lua
+MarketParts.lua
 CraftWindow.lua
 Market.lua
+MarketFavorites.lua
 MarketWindow.lua
 Trainer.lua
 Inspect.lua

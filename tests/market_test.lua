@@ -8,6 +8,9 @@ H.loadModule("KaelUI_Windows", M)
 G.start({ version = 1 })
 check("it starts without errors", #G.errors == 0, G.errors[1])
 local window, L = M.market, K.L
+C_Item.GetItemNameByID = function(id) return G.things[id] and G.things[id][1] end
+C_Item.GetItemIconByID = function(id) return id end
+C_Item.RequestLoadItemDataByID = function() end
 local about = window.about
 local function names() local t = {} for _, row in ipairs(window.rows) do if row:IsShown() then t[#t + 1] = row.name:GetText() end end return table.concat(t, ",") end
 local function row(name) for _, own in ipairs(window.rows) do if own:IsShown() and own.name:GetText() == name then return own end end end
@@ -158,15 +161,97 @@ press(about.bidGo)
 press(about.bidGo)
 check("too low a bid stays here", last() == "bid 72 45000")
 press(about.favorite)
-check("favorites", G.favorites[903])
+check("favorites, in the game's list too", G.favorites[903] and M.IsFavorite({ itemID = 903 }))
 G.answer()
-press(window.favorites)
-check("and all of them at once", last() == "favorites")
-G.answer()
+
+-- The list of favorites
+do
+	local browse = G.found
+	G.favorites[902] = true
+	G.found = { { 902, 500, 7 } }
+	press(window.tabs[2])
+	check("first the game's own list is taken over", last() == "favorites", last())
+	G.answer()
+	check("then the prices of the whole list are asked for", count("keys 2") == 1, table.concat(G.calls, ";"))
+	G.found = { { 903, 90000, 2 } }
+	press(window.renew)
+	G.answer()
+	G.tick()
+	check("both are there, sorted by name", names() == "Peacebloom,Sword", names())
+	check("with its price, or that there is none", plain(row("Sword").price:GetText()) ~= "" and row("Peacebloom").share:GetText() == L["none there"], row("Peacebloom").share:GetText())
+	G.found = browse
+	G.favorites[901] = nil
+	press(window.tabs[1])
+	check("back at the search", window.search:IsShown() and not window.renew:IsShown())
+	press(row("Runecloth"), "RightButton")
+	G.tick()
+	check("a right click adds one", M.IsFavorite({ itemID = 901 }) and G.favorites[901])
+	press(window.tabs[2])
+	G.answer() G.answer()
+	G.tick()
+	check("three now", names() == "Peacebloom,Runecloth,Sword", names())
+	press(row("Runecloth"), "LeftButton")
+	G.answer() G.answer()
+	G.tick()
+	check("a click shows its offers", about.offers[1]:IsShown() and about.go:IsShown())
+	write(about.count, "20")
+	check("how many one wants stands in the list at once", row("Runecloth  x20") ~= nil, names())
+	local n = count("buy 901 20")
+	press(about.go)
+	if count("buy 901 20") == n then press(about.go) end
+	check("and it can be bought there", count("buy 901 20") == n + 1, last())
+	G.answer()
+	G.tick()
+	check("how many is remembered in the list", row("Runecloth  x20") ~= nil, names())
+	press(row("Sword"), "LeftButton")
+	G.answer()
+	check("one piece of the other", about.count:GetText() == "1")
+	press(row("Runecloth  x20"), "LeftButton")
+	G.answer()
+	check("and twenty again", about.count:GetText() == "20", about.count:GetText())
+	press(row("Peacebloom"), "RightButton")
+	G.tick()
+	check("a right click takes one off, there and in the game", names() == "Runecloth  x20,Sword" and not G.favorites[902], names())
+	local asked = count("keys 2")
+	press(window.renew)
+	G.answer() G.answer()
+	check("the prices anew", count("keys 2") == asked + 1, count("keys 2"))
+	-- What it can be made from
+	G.market[905], G.things[905] = { "Silversage", 1, true, 5 }, { "Silversage", 1, 7, 0 }
+	M.PlanData().made[901] = { 777, 1, 905, 2, 3371, 1 } -- (3371: a vial, a vendor always has it)
+	local kept = KaelUIDB.Prices.auctions[GetRealmName()]
+	local herb, calls = kept[905], #G.calls
+	kept[905] = nil
+	M.KeepPrice(905, 100)
+	check("the materials' prices are asked for too", table.concat(M.PartsToAsk({ { item = 901 } }, 9), ",") == "905", table.concat(M.PartsToAsk({ { item = 901 } }, 9), ","))
+	press(row("Runecloth  x20"))
+	G.answer()
+	local parts = M.parts
+	check("a favorite that can be made shows from what", parts.title:IsShown() and parts.rows[1]:IsShown() and parts.rows[1].name:GetText():find("^40 x") and parts.rows[2].vendor and not (parts.rows[3] and parts.rows[3]:IsShown()), parts.rows[1] and parts.rows[1].name:GetText())
+	check("and that it is cheaper", parts.sum:GetText():find(L["cheaper"], 1, true) and plain(parts.sum:GetText()):find("^2s 4c"), plain(parts.sum:GetText()))
+	press(parts.rows[2])
+	check("vendor's goods have no offers", parts.title:IsShown())
+	press(parts.rows[1])
+	G.answer()
+	check("a click looks at the material, as many as needed", about.name:GetText() == "Silversage" and about.count:GetText() == tostring(40 - C_Item.GetItemCount(905)) and parts.back:IsShown() and not parts.title:IsShown(), about.name:GetText() .. about.count:GetText())
+	M.MarketChanged()
+	G.tick()
+	check("and stays there", about.name:GetText() == "Silversage")
+	press(parts.back)
+	G.answer()
+	check("and back, with the number wanted before", about.name:GetText() == "Runecloth" and about.count:GetText() == "20", about.name:GetText() .. about.count:GetText())
+	M.PlanData().made[901], kept[905] = nil, herb
+	for i = #G.calls, calls + 1, -1 do G.calls[i] = nil end
+	M.DrawMarket()
+	check("nothing where it can't be made", not parts.title:IsShown())
+	check("no errors with the favorites", #G.errors == 0, G.errors[1])
+	press(window.tabs[1])
+	G.answer()
+end
 
 -- Selling
 G.offers[901] = { { 1000, 20 }, { 1200, 30 } }
-press(window.tabs[2])
+press(window.tabs[3])
 check("what can be sold, stacks together, nothing bound", names() == table.concat({ L["Weapons"], "Sword", L["Trade goods"], "Runecloth" }, ","), names())
 G.market[901][4] = 951
 M.DrawMarket()
@@ -275,7 +360,7 @@ W.fireEvent("PLAYER_REGEN_ENABLED")
 check("and ours again after it", window_space)
 press(window.tabs[1])
 check("only while selling", not window_space)
-press(window.tabs[2])
+press(window.tabs[3])
 K:GetDB("Windows").marketSpace = false
 M.DrawMarket()
 check("it can be switched off", not window_space and not about.hint:IsShown())
@@ -288,7 +373,7 @@ G.tick()
 G.owned = { { auctionID = 11, itemKey = { itemID = 901, itemLevel = 0, itemSuffix = 0 }, status = 0, quantity = 5, buyoutAmount = 1500, timeLeftSeconds = 7200 },
 	{ auctionID = 12, itemKey = { itemID = 903, itemLevel = 0, itemSuffix = 0 }, status = 1, quantity = 1, buyoutAmount = 90000 } }
 G.myBids = { { auctionID = 13, itemKey = { itemID = 903, itemLevel = 0, itemSuffix = 0 }, timeLeft = 1, minBid = 60000, bidAmount = 55000, bidder = "someone" } }
-press(window.tabs[3])
+press(window.tabs[4])
 G.answer()
 check("sold, running and bids", names() == table.concat({ L["Sold: the gold is on its way by mail"], "Sword", L["Up for sale"], "Runecloth", L["Your bids"], "Sword" }, ","), names())
 press(window.check)

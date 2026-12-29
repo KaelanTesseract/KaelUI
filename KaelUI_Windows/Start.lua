@@ -2,7 +2,7 @@
 local _, M = ...
 local K = KaelUI
 
-local PLACE = { vendorX = 60, vendorY = -150, talkX = 60, talkY = -150, characterX = 60, characterY = -150, spellsX = 60, spellsY = -150, mapX = 60, mapY = -120, peopleX = 60, peopleY = -150, craftsX = 60, craftsY = -150, marketX = 60, marketY = -120, trainerX = 60, trainerY = -150, inspectX = 860, inspectY = -150, vaultX = 60, vaultY = -150, groupsX = 60, groupsY = -150, mountsX = 60, mountsY = -150, legacyX = 60, legacyY = -110, mogX = 60, mogY = -110, calendarX = 60, calendarY = -110, macrosX = 60, macrosY = -150, readyX = 780, readyY = -180 }
+local PLACE = { vendorX = 60, vendorY = -150, talkX = 60, talkY = -150, characterX = 60, characterY = -150, spellsX = 60, spellsY = -150, mapX = 60, mapY = -120, peopleX = 60, peopleY = -150, craftsX = 60, craftsY = -150, planX = 860, planY = -150, marketX = 60, marketY = -120, trainerX = 60, trainerY = -150, inspectX = 860, inspectY = -150, vaultX = 60, vaultY = -150, groupsX = 60, groupsY = -150, mountsX = 60, mountsY = -150, legacyX = 60, legacyY = -110, mogX = 60, mogY = -110, calendarX = 60, calendarY = -110, macrosX = 60, macrosY = -150, readyX = 780, readyY = -180 }
 
 function K:RedrawWindows()
 	if not M.started then return end
@@ -40,7 +40,7 @@ function K:ResetWindows()
 	K:RedrawWindows()
 end
 
-local defaults = { vendor = "card", loot = "card", rolls = "card", talk = "card", character = "card", spells = "card", map = "list", flights = "all", people = "profile", crafts = "card", craftRarity = false, craftMost = false, market = "card", trainer = "card", inspect = "card", vault = "card", groups = "card", mounts = "card", ready = "card", party = "card", macros = "card", calendar = "card", legacy = "card", mog = "card", mountsUsable = false, mountsMissing = true, vaultKinds = false, marketTime = 3, marketTips = true, marketSpace = true, friendsOff = true, guildOff = false, allOff = false, mapLarge = false, ranks = false, future = false, space = true, edge = "left", scale = 0.9 }
+local defaults = { vendor = "card", loot = "card", rolls = "card", talk = "card", character = "card", spells = "card", map = "list", flights = "all", people = "profile", crafts = "card", craftRarity = false, craftMost = false, planWay = "best", market = "card", trainer = "card", inspect = "card", vault = "card", groups = "card", mounts = "card", ready = "card", party = "card", macros = "card", calendar = "card", legacy = "card", mog = "card", mountsUsable = false, mountsMissing = true, vaultKinds = false, marketTime = 3, marketTips = true, marketSpace = true, friendsOff = true, guildOff = false, allOff = false, mapLarge = false, ranks = false, future = false, space = true, edge = "left", scale = 0.9 }
 for key, value in pairs(PLACE) do defaults[key] = value end
 
 K:RegisterModule("Windows", {
@@ -56,6 +56,7 @@ K:RegisterModule("Windows", {
 		K.Safe(M.StartFlights)
 		K.Safe(M.StartPeople)
 		K.Safe(M.StartCrafts)
+		K.Safe(M.StartPlan)
 		K.Safe(M.StartMarket)
 		K.Safe(M.StartTrainer)
 		K.Safe(M.StartInspect)

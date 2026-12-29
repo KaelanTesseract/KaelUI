@@ -37,6 +37,38 @@ return function(G, K, M, page)
 	G.openCrafts()
 	G.tick()
 	local window = M.crafts
+	if page == "plan" then -- (PLAN=line:skill, PLAN_NAMES=a file with the names; the prices are made up)
+		local names = dofile(os.getenv("PLAN_NAMES"))
+		local line, rank = (os.getenv("PLAN") or "197:112"):match("(%d+):(%d+)")
+		G.jobs = { { ({ ["197"] = "Tailoring", ["164"] = "Blacksmithing", ["333"] = "Enchanting" })[line] or "Alchemy", 1, tonumber(rank), 150, tonumber(line), spells = {} }, { "Cooking", 3, 150, 225, 185, spells = {} } }
+		C_Item.GetItemNameByID = function(id) return names.items[id] end
+		C_Spell.GetSpellName = function(id) return names.spells[id] end
+		C_Item.GetItemCount = function(id) return (id * 7) % 5 == 0 and 24 or 0 end
+		C_Map.GetMapInfo = function(map) return { name = ({ [1453] = "Stormwind City", [1454] = "Orgrimmar", [1455] = "Ironforge" })[map] or "Stranglethorn Vale" } end
+		C_Map.GetBestMapForUnit = C_Map.GetBestMapForUnit or function() return 1454 end
+		C_Item.GetItemIconByID = function(id) return id end
+		math.randomseed(5)
+		local data, had = M.PlanData(), {}
+		for _, r in ipairs(data.recipes[tonumber(line)]) do
+			for j = 1, #r[5], 2 do
+				local item = r[5][j]
+				if not had[item] and not data.sold[item] and item % 11 ~= 0 then had[item] = true M.KeepPrice(item, math.random(80, 500) + r[2] * 6) end
+			end
+			local own = data.goods[r[6]]
+			if own and own[5] == 0 and not had[r[6]] and r[6] % 3 > 0 then M.KeepPrice(r[6], own[1] * 2 + 100) end
+		end
+		for id = 10938, 11178 do if not had[id] and names.items[id] then M.KeepPrice(id, 900 + id % 7 * 300) end end
+		window:Hide()
+		W = G.W
+		W.fireEvent("AUCTION_HOUSE_SHOW")
+		M.TogglePlan(tonumber(line))
+		for _ = 1, 20 do G.tick() end
+		if M.plan.goals[#M.plan.goals] then M.plan.goals[math.min(3, #M.plan.goals)]:Click() end
+		for _ = 1, 20 do G.tick() end
+		GameTooltip:Hide()
+		assert(#G.errors == 0, G.errors[1])
+		return
+	end
 	if page == "profit" then window.chips.profit:Click() end
 	for _, row in ipairs(window.rows) do
 		if row.recipe and row.recipe.id == 1 then row:Click("LeftButton") end

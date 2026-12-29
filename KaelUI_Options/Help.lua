@@ -31,6 +31,7 @@ local WHERE = {
 	{ "Bags and bank", "Search and sort. /kui bank shows your bank from anywhere, /kui chars what your other characters have.", tab = "bags", words = "sort inventory" },
 	{ "Mailbox", "Shift-click a letter to take what is in it.", tab = "mail" },
 	{ "Professions", "Recipes with their costs and profit. \"To the highest skill\" at the top right shows what you are missing.", tab = "windows", words = "craft recipe skill trainer" },
+	{ "Cheapest way to level", "In the professions at the top right, or /kui plan. It reckons with the prices you saw last; at the auction house it asks for fresh ones.", tab = "windows", words = "plan skill gold recipe disenchant" },
 	{ "Auction prices", "Do a full scan at the auction house now and then. Professions and the fishing guide use its prices.", tab = "windows", words = "market gold" },
 	{ "Fishing", "The button at the minimap opens the guide, a right click on it starts fishing.", tab = "fishing", words = "lure pole" },
 	{ "Quest arrow", "Click the sign of a quest in the list or on the map, and the arrow leads you there. It also leads to your corpse.", tab = "way", words = "navigation way dungeon corpse" },

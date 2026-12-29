@@ -8,14 +8,15 @@ local UI, Style = K.UI, K.Style
 local PAD, WIDTH, ABOUT, BODY, FOOT, ROW, TOP = M.PAD, 1180, 370, 540, 48, 28, 132
 local SIDE, KIND = 184, 25 -- (the kinds of things on the left: how wide, how high a line)
 local OFFERS, RECENT = 9, 15 -- (so many offers at once; so many searches remembered)
-local TABS = { { "buy", "Buy" }, { "sell", "Sell" }, { "mine", "My auctions" } }
+local TABS = { { "buy", "Buy" }, { "wish", "Favorites" }, { "sell", "Sell" }, { "mine", "My auctions" } }
 local QUALITIES = { { 6, 0 }, { 7, 1 }, { 8, 2 }, { 9, 3 }, { 10, 4 }, { 11, 5 } } -- (the game's filter, the quality)
 local LEFT = { [0] = "Under 30 minutes", [1] = "30 minutes to 2 hours", [2] = "2 to 12 hours", [3] = "Over 12 hours" }
 
 local window, about, menu
 local tab = "buy"
+local function Buying() return tab == "buy" or tab == "wish" end
 local ask = { filters = {}, path = {} } -- words, low, high, filters, path = the kind chosen, under which others; category = the last of it
-local found, things, items, rows, room = nil, {}, {}, {}, 0
+local found, wishes, things, items, rows, room = nil, {}, {}, {}, {}, 0
 local by, down = nil, false -- what the list is sorted by
 local chosen = {} -- [tab] = the thing
 local offers, goods, picked, from = {}, false, nil, 0 -- of the chosen thing; goods: they stack; picked: the single piece; from: the first one shown
@@ -79,7 +80,7 @@ local function Choose(entry)
 	M.DropPost()
 	M.HushMarket()
 	chosen[tab] = entry
-	about.count:SetText(tab == "sell" and tostring(math.min(entry.count, math.max(1, M.SellCount(entry)))) or "1")
+	about.count:SetText(tab == "sell" and tostring(math.min(entry.count, math.max(1, M.SellCount(entry)))) or tostring(tab == "wish" and M.WantOf(entry.id) or 1))
 	about.bid:SetText("")
 	about.count:ClearFocus()
 	about.price:ClearFocus()
@@ -127,6 +128,7 @@ local function Row(i)
 		if entry.link then GameTooltip:SetHyperlink(entry.link) else GameTooltip:SetItemKey(entry.item, entry.key.itemLevel or 0, entry.key.itemSuffix or 0) end
 		local vendor = tab == "sell" and M.VendorMore(entry)
 		if vendor then GameTooltip:AddLine(L["A vendor pays more: %s each."]:format(Money(vendor)), Style.Color("warn")) end
+		if Buying() then GameTooltip:AddLine(M.IsFavorite(entry.key) and L["Right click: take it off the favorites"] or L["Right click: to the favorites"], Style.Color("muted")) end
 		if tab == "sell" then GameTooltip:AddLine(entry.pinned and L["Right click: no longer keep it on top"] or L["Right click: keep it on top"], Style.Color("muted")) end
 		GameTooltip:Show()
 	end)
@@ -151,7 +153,7 @@ local function Row(i)
 			if link then ChatFrameUtil.InsertLink(link) end
 			return
 		end
-		if button == "RightButton" and tab == "buy" then return C_AuctionHouse.SetFavoriteItem(entry.key, not C_AuctionHouse.IsFavoriteItem(entry.key)) end
+		if button == "RightButton" and Buying() then return M.SetFavorite(entry.key, not M.IsFavorite(entry.key)) end
 		if button == "RightButton" and tab == "sell" then return PinThing(entry) end
 		Choose(entry)
 	end)
@@ -183,12 +185,14 @@ local function Paint()
 			row.name:SetWidth(width - (entry and 290 or 20))
 			if entry then
 				row.icon:SetTexture(entry.icon)
-				row.name:SetText(entry.name)
+				row.name:SetText(tab == "wish" and entry.want > 1 and ("%s  x%d"):format(entry.name, entry.want) or entry.name)
 				M.NameColor(row.name, entry.quality)
-				row.count:SetText(entry.count)
+				row.count:SetText(entry.count and entry.count > 0 and entry.count or "")
 				row.price:SetText(entry.price and entry.price > 0 and Money(entry.price) or "")
 				local word, color = "", "muted"
 				if tab == "mine" then word, color = Status(entry) elseif tab == "sell" and M.VendorMore(entry) then word, color = L["Vendor more"], "warn"
+				elseif tab == "wish" and entry.count == 0 then word = L["none there"]
+				elseif tab == "wish" and M.PartsCheaper(entry) then word, color = L["cheaper to make"], "rep"
 				elseif entry.share then word, color = ShareWord(entry.share) end
 				row.share:SetText(word)
 				row.share:SetTextColor(Style.Color(color))
@@ -204,7 +208,7 @@ local function Paint()
 		rows[i].entry, rows[i].words = nil, nil
 		rows[i]:Hide()
 	end
-	if tab == "buy" and found and #found > 0 and at + room > #items * ROW - 200 then M.MoreFound() end
+	if tab == "buy" and M.browsing == "buy" and found and #found > 0 and at + room > #items * ROW - 200 then M.MoreFound() end
 end
 
 local function Sorted(list)
@@ -240,6 +244,7 @@ local function Fill()
 			Add({ title = L["Searched before (right click takes one away)"] })
 			for _, words in ipairs(M.DB().marketRecent) do Add({ words = words }) end
 		end
+	elseif tab == "wish" then for _, entry in ipairs(Sorted(wishes)) do Add({ entry = entry }) end
 	elseif tab == "sell" then
 		local kinds, pinned = {}, {}
 		for _, entry in ipairs(things) do
@@ -314,7 +319,7 @@ local function DrawOffers()
 	local most = 1
 	for _, own in ipairs(offers) do most = math.max(most, own.count) end
 	from = math.max(0, math.min(from, #offers - OFFERS))
-	local shown = tab == "sell" and 5 or OFFERS
+	local shown = tab == "sell" and 5 or OFFERS - (tab == "wish" and M.PartsRoom() or 0)
 	local got, need = 0, Count(about.count)
 	for i = 1, from do if goods and offers[i] then got = got + offers[i].count - offers[i].mine end end
 	for i = 1, shown do
@@ -323,7 +328,7 @@ local function DrawOffers()
 			local row = Offer(i)
 			row.offer = own
 			row:SetPoint("TOPLEFT", about, "TOPLEFT", 10, (tab == "sell" and -272 or -84) - i * 25)
-			local lit = tab == "buy" and (goods and got < need or not goods and own == Picked())
+			local lit = Buying() and (goods and got < need or not goods and own == Picked())
 			got = got + own.count - own.mine
 			UI.Paint(row.back, "ink", lit and 0.12 or 0)
 			row.price:SetText(own.price and Money(own.price) or L["bid only: %s"]:format(Money(own.bid or 0)))
@@ -348,12 +353,25 @@ local function Pair(i, name, value, color, y)
 	pair[2]:Show()
 end
 
+-- A favorite's materials; a click on one looks at its offers, as many as are needed.
+local function LookAt(part, of, count)
+	sure, picked, from = nil, nil, 0
+	M.DropDeal()
+	if not of then return Choose(part) end
+	if not chosen.wish.of then M.Want(chosen.wish.id, Count(about.count)) end
+	local entry = M.Thing(C_AuctionHouse.MakeItemKey(part), { price = M.SeenPrice(part), want = count, of = of })
+	Choose(entry)
+	about.count:SetText(tostring(count))
+	M.DrawMarket()
+end
+
 local function DrawBuy(entry)
+	M.DrawParts(about, tab == "wish" and entry or nil, Count(about.count), LookAt)
 	about.title:SetText(#offers == 0 and (busy and L["Searching..."] or L["Nothing of it is up for sale."]) or goods and L["Price each"] or L["Price"])
 	about.titleRight:SetText(#offers > 0 and (goods and L["on offer"] or L["time left"]) or "")
 	DrawOffers()
 	about.favorite:Show()
-	about.favorite.Set(L["Favorite"], C_AuctionHouse.IsFavoriteItem(entry.key))
+	about.favorite.Set(L["Favorite"], M.IsFavorite(entry.key))
 	local usual = entry.usual
 	about.info:SetText(entry.share and L["%d %% of the usual price"]:format(entry.share * 100 + 0.5) or usual and L["No usual price yet: seen on one day only."] or L["No usual price yet."])
 	about.info:SetTextColor(Style.Color(entry.share and select(2, ShareWord(entry.share)) or "muted"))
@@ -446,13 +464,14 @@ local function DrawAbout()
 	local entry = Chosen()
 	for _, part in ipairs(about.parts) do part:Hide() end
 	about.empty:SetShown(entry == nil)
+	M.DrawParts(about, nil)
 	about.tile:SetShown(entry ~= nil)
 	for _, part in ipairs({ about.name, about.info, about.title, about.titleRight }) do part:SetShown(entry ~= nil) end
 	local said, bad = M.MarketSaid()
 	about.note:SetText(said or "")
 	about.note:SetTextColor(Style.Color(bad and "warn" or "soft"))
 	if not entry then
-		about.empty:SetText(tab == "buy" and L["Choose something from the list to see its prices."] or tab == "sell" and L["Choose what you want to sell."] or L["Choose an auction to see more or take it back."])
+		about.empty:SetText(tab == "wish" and L["Choose a favorite to buy it."] or tab == "buy" and L["Choose something from the list to see its prices."] or tab == "sell" and L["Choose what you want to sell."] or L["Choose an auction to see more or take it back."])
 		for _, row in ipairs(about.offers) do row:Hide() end
 		return
 	end
@@ -460,7 +479,7 @@ local function DrawAbout()
 	about.tile.Set(entry.icon)
 	about.name:SetText(entry.name)
 	M.NameColor(about.name, entry.quality)
-	if tab == "buy" then DrawBuy(entry) elseif tab == "sell" then DrawSell(entry) else DrawMine(entry) end
+	if Buying() then DrawBuy(entry) elseif tab == "sell" then DrawSell(entry) else DrawMine(entry) end
 	if about.go:IsShown() then about.go:SetPoint("BOTTOMRIGHT", about, "BOTTOMRIGHT", -14, 12) end
 end
 
@@ -477,13 +496,13 @@ end
 local function Go(byKey)
 	local entry = Chosen()
 	if not entry then return end
-	if tab == "buy" and goods then
+	if Buying() and goods then
 		local count = Count(about.count)
 		local cost, got = M.CostOf(offers, count)
 		if got < count or got == 0 then return end
 		if not M.DealAsks() and entry.usual and entry.share and cost / got > entry.usual * 1.5 and not Twice("buy") then return end
 		M.BuyGoods(entry.item, count, cost)
-	elseif tab == "buy" then
+	elseif Buying() then
 		local own = Picked()
 		if own and own.price and Twice("buy", Deal(own.id, own.price)) then M.BidOn(own, own.price) end
 	elseif tab == "sell" then
@@ -539,7 +558,7 @@ end
 local function Bid()
 	local entry, amount = Chosen(), Copper(about.bid:GetText())
 	if not entry or not amount then return end
-	local own = tab == "buy" and Picked() or { id = entry.auction, bid = entry.least }
+	local own = Buying() and Picked() or { id = entry.auction, bid = entry.least }
 	if not own then return end
 	if own.bid and amount < own.bid then
 		about.note:SetText(L["Bid at least %s."]:format(Money(own.bid)))
@@ -660,11 +679,14 @@ local function CreateFilters()
 			Search()
 		end)
 	end)
-	window.favorites = UI.Chip(window, "", function()
-		found, chosen.buy, busy = {}, nil, true
-		M.SearchFavorites()
-		M.DrawMarket()
+	window.renew = UI.SmallButton(window, L["Update prices"], function()
+		M.AskFavorites()
+		if chosen.wish then M.AskOffers(chosen.wish.key) end
 	end)
+	window.renew:SetPoint("TOPLEFT", window, "TOPLEFT", PAD, -72)
+	window.hint = UI.Text(window, "note", "muted")
+	window.hint:SetPoint("LEFT", window.renew, "RIGHT", 10, 0)
+	window.hint:SetText(L["Click one, then buy it on the right. It remembers how many you want."])
 	window.titles = {}
 	for i, own in ipairs({ { "name", 6 }, { "count", -206 }, { "price", -92 }, { "share", -8 } }) do
 		local title = CreateFrame("Button", nil, window)
@@ -697,11 +719,10 @@ local function DrawTop()
 	end
 	window.gold:SetText(UI.Coins(GetMoney()))
 	local buy = tab == "buy"
-	for _, part in ipairs({ window.search, window.go, window.low, window.high, window.tree, window.filter, window.favorites }) do part:SetShown(buy) end
+	for _, part in ipairs({ window.search, window.go, window.low, window.high, window.tree, window.filter }) do part:SetShown(buy) end
 	window.filter.Set(L["Filter"], next(ask.filters) ~= nil)
 	window.filter:SetPoint("LEFT", window.high, "RIGHT", 6, 0)
-	window.favorites.Set(L["Favorites"], false)
-	window.favorites:SetPoint("LEFT", window.filter, "RIGHT", 2, 0)
+	for _, part in ipairs({ window.renew, window.hint }) do part:SetShown(tab == "wish" and #wishes > 0) end
 	window.titles[1]:SetPoint("TOPLEFT", window, "TOPLEFT", PAD + (buy and SIDE + 10 or 0), -108)
 	local names = { L["Item"], L["Count"], tab == "mine" and L["Price"] or L["Price each"], tab == "mine" and L["Status"] or L["of usual"] }
 	for i, title in ipairs(window.titles) do title.text:SetText(names[i]) end
@@ -732,6 +753,10 @@ end
 -- ---- all of it --------------------------------------------------------------------------------------------------------------------------------
 function M.DrawMarket()
 	if not window or not window:IsShown() then return end
+	if tab == "wish" then
+		if chosen.wish and not chosen.wish.of then M.Want(chosen.wish.id, Count(about.count)) end
+		wishes = M.Favorites()
+	end
 	DrawTop()
 	local whole = window.Lay(WIDTH, TOP + BODY + FOOT)
 	room = whole - TOP - FOOT
@@ -742,7 +767,7 @@ function M.DrawMarket()
 	window.pane.Place(PAD + side, TOP, width, room, Fill())
 	Paint()
 	window.none:SetShown(#items == 0)
-	window.none:SetText(tab == "sell" and L["Nothing in your bags can be sold here."] or tab == "mine" and L["You have nothing up for sale and no bids."]
+	window.none:SetText(tab == "wish" and L["No favorites yet. Right click a thing under \"Buy\" to put it here."] or tab == "sell" and L["Nothing in your bags can be sold here."] or tab == "mine" and L["You have nothing up for sale and no bids."]
 		or found and (busy and L["Searching..."] or L["Nothing found."]) or L["Type a name, or choose a kind."])
 	DrawAbout()
 	M.MarketSpace(true)
@@ -758,9 +783,17 @@ function M.MarketChanged(answer)
 		due = false
 		K.Safe(function()
 			if not window:IsShown() then return end
-			if tab == "buy" and found then
+			if tab == "buy" and found and M.browsing == "buy" then
 				found = M.Found()
 				for _, entry in ipairs(found) do if chosen.buy and entry.id == chosen.buy.id then chosen.buy = entry end end
+			elseif tab == "wish" and chosen.wish then
+				local id, of = chosen.wish.id, chosen.wish.of
+				if of then
+					chosen.wish = M.Thing(chosen.wish.key, { price = M.SeenPrice(chosen.wish.item), want = chosen.wish.want, of = of })
+					return M.DrawMarket()
+				end
+				chosen.wish = nil
+				for _, entry in ipairs(M.Favorites()) do if entry.id == id then chosen.wish = entry end end
 			elseif tab == "sell" then
 				things = M.SellThings()
 				local old = chosen.sell
@@ -783,7 +816,10 @@ function M.MarketTab(key)
 		things = M.SellThings()
 		if chosen.sell then return Choose(chosen.sell) end
 	elseif key == "mine" then M.AskOwned()
-	elseif chosen.buy then return Choose(chosen.buy) end
+	else
+		if key == "wish" then M.AskFavorites() end
+		if chosen[key] then return Choose(chosen[key]) end
+	end
 	M.DrawMarket()
 end
 
@@ -798,6 +834,11 @@ end
 local function FromLink(link)
 	if not window:IsShown() or not link or issecretvalue(link) or not IsModifiedClick("CHATLINK") or ChatFrameUtil.GetActiveWindow() then return end
 	local name = C_Item.GetItemInfo(link)
+	if tab == "wish" then -- (what stacks goes straight to the list; of the rest there are several kinds to choose from)
+		local key = C_AuctionHouse.MakeItemKey((C_Item.GetItemInfoInstant(link)))
+		local info = C_AuctionHouse.GetItemKeyInfo(key, false)
+		if info and info.isCommodity then return M.SetFavorite(key, true) end
+	end
 	if not name then return end
 	if tab ~= "buy" then M.MarketTab("buy") end
 	window.search:SetText(name)
@@ -840,7 +881,7 @@ local function CreateAbout()
 	about:SetScript("OnMouseWheel", function(_, delta)
 		from = math.max(0, from - delta * 3)
 		local entry = Chosen()
-		if entry and not goods and tab == "buy" and from + OFFERS >= #offers then M.MoreOffers(entry.key) end
+		if entry and not goods and Buying() and from + OFFERS >= #offers then M.MoreOffers(entry.key) end
 		M.DrawMarket()
 	end)
 	local back = UI.Shape(about, "BACKGROUND", "button")
@@ -875,7 +916,7 @@ local function CreateAbout()
 	for i = 1, 3 do about.pairs[i] = { Part(UI.Text(about, "note", "muted")), Part(UI.Text(about, "note")) } end
 	about.favorite = Part(UI.Chip(about, "", function()
 		local entry = Chosen()
-		C_AuctionHouse.SetFavoriteItem(entry.key, not C_AuctionHouse.IsFavoriteItem(entry.key))
+		M.SetFavorite(entry.key, not M.IsFavorite(entry.key))
 	end))
 	about.favorite:SetPoint("TOPRIGHT", about, "TOPRIGHT", -8, -34)
 	about.pin = Part(UI.Chip(about, "", function() PinThing(Chosen()) end))

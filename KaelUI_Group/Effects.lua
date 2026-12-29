@@ -1,10 +1,11 @@
--- What lies on a player: our own running heals, and what we can take away, which also draws a ring in its kind's colour.
+-- What lies on a player: our own running heals, and what harms them. What we can take away also draws a ring in its kind's colour.
 -- Addons may not read any of it in combat, so the game's own container finds and draws it.
 local _, GR = ...
 local K = KaelUI
 local UI, Style = K.UI, K.Style
 
 local GAP = 2
+local BIG = 1.27 -- (what harms, where a tile has the room for it)
 -- The game marks the heals it wants on raid frames, but not all of them (Riptide is missing): so every short effect of our own
 -- counts too. Longer ones are blessings and the like, except for the shaman's shields: Earth, Water, Lightning (with their ranks).
 local SHORT = 30
@@ -24,7 +25,7 @@ local function Short()
 	return short
 end
 
-local function Icon(button)
+local function Icon(button, stacks)
 	button:SetSize(GR.ICON, GR.ICON)
 	button:EnableMouse(false)
 	button:SetIcon(UI.IconTexture(button))
@@ -32,6 +33,13 @@ local function Icon(button)
 	Style.ApplyFont(time, "groupTime")
 	time:SetPoint("CENTER", button, "CENTER", 0, 0)
 	button:SetDurationText(time, { textFormatter = Short() })
+	if not stacks then return end
+	local count = button:CreateFontString(nil, "OVERLAY")
+	Style.ApplyFont(count, "groupTime")
+	count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, -2)
+	button:SetApplicationCount(count)
+	time:ClearAllPoints()
+	time:SetPoint("TOPLEFT", button, "TOPLEFT", -1, 2)
 end
 
 local function Colors()
@@ -51,7 +59,7 @@ local function Container(cell, groups)
 			maxFrameCount = group.max,
 			candidateFilters = group.only,
 			initializeFrame = function(button)
-				Icon(button)
+				Icon(button, group.stacks)
 				if not group.ring then return end
 				for _, line in ipairs(GR.Ring(button, 2, "OVERLAY", cell.edge)) do
 					line:SetColorTexture(1, 1, 1, 1)
@@ -71,7 +79,7 @@ function GR.CreateEffects(cell)
 			{ filter = "HELPFUL|PLAYER|!RAID_IN_COMBAT", max = 3, only = { maxDuration = SHORT } },
 			{ filter = "HELPFUL|PLAYER|!RAID_IN_COMBAT", max = 2, only = { includeSpellIDs = SHIELDS } },
 		}),
-		harm = Container(cell, { { filter = "HARMFUL|RAID", max = 1, ring = true }, { filter = "HARMFUL|!RAID", max = 2 } }),
+		harm = Container(cell, { { filter = "HARMFUL|RAID", max = 2, ring = true, stacks = true }, { filter = "HARMFUL|!RAID", max = 2, stacks = true } }),
 	}
 end
 
@@ -79,8 +87,10 @@ function GR.PlaceEffects(cell)
 	local heals, harm, front = cell.effects.heals, cell.effects.harm, cell.front
 	heals:ClearAllPoints()
 	harm:ClearAllPoints()
+	harm:SetFlowLayoutMaximumLineSize(cell.look == "tiles" and 2 * GR.ICON + GAP or 200) -- (two by two: the name stays readable)
+	harm:SetScale(cell.look == "tiles" and BIG or 1)
 	if cell.look == "tiles" then
-		harm:SetPoint("TOPRIGHT", front, "TOPRIGHT", -3, -3)
+		harm:SetPoint("TOPRIGHT", front, "TOPRIGHT", -3 / BIG, -3 / BIG)
 		heals:SetPoint("BOTTOMRIGHT", front, "BOTTOMRIGHT", -3, 3 + GR.Lift(cell))
 	else
 		local y = cell.look == "lines" and 3 or 0

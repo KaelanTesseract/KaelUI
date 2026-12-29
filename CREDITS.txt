@@ -15,6 +15,18 @@ Rares: their looks and places (KaelUI_QoL/RareList.lua); bosses: their looks (Ka
   Source: https://github.com/JIVESCORP/eg-link-output-wowf
   Changed: only the bosses' looks; only the rares, their most common look, and their places from all builds, thinned out.
 
+Professions: who teaches and sells what, and for how much (KaelUI_Windows/PlanData.lua)
+  Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+  Source: https://github.com/JIVESCORP/eg-link-output-wowf
+  Changed: only the trainers and vendors of the professions, all builds together. The recipes are the game's own numbers.
+
+Tooltips: which creatures can be skinned (KaelUI_Tooltips/SkinList.lua)
+  Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+  Source: https://github.com/JIVESCORP/eg-link-output-wowf
+  Changed: only which creatures were skinned, all builds together, and beasts and dragonkin that look the same.
+
 Gear score
   The numbers of GearScoreLite by Mirrikat45, as TacoTip by kebabstorm (MIT) uses them.
 

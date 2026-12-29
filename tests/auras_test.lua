@@ -141,6 +141,47 @@ K:RedrawTooltips()
 check(GameTooltipText.file:find("Medium"), "stronger, if wanted")
 tips.weight, tips.look = nil, nil
 K:RedrawTooltips()
+-- What it takes to skin it
+do
+	UNIT_SKINNABLE_LEATHER = "Skinnable"
+	local before = { GetProfessions, GetProfessionInfo, UnitLevel, UnitCreatureFamily, UnitIsPlayer, UnitPlayerControlled }
+	local rank, level, family, owned = 180, 41, nil, false
+	GetProfessions = function() if rank then return 4 end end
+	GetProfessionInfo = function() return "Skinning", 1, rank, 300, 1, 0, 393, 10 end
+	UnitLevel = function() return level end
+	UnitCreatureFamily = function() return "x", family end
+	UnitIsPlayer = function() return false end
+	UnitPlayerControlled = function() return owned end
+	local function Tip(id, ...)
+		local got
+		M.AddSkin({ AddLine = function(_, text, r) got = { text, r } end }, "target", { guid = "Creature-0-5-1-2-" .. id .. "-0000A", lines = { ... } })
+		return got and got[1] or nil, got and got[2]
+	end
+	check(M.SkinSkill(1) == 1 and M.SkinSkill(10) == 1 and M.SkinSkill(15) == 50 and M.SkinSkill(20) == 100 and M.SkinSkill(41) == 205 and M.SkinSkill(-1) == 315, "the skill by the level")
+	local words, red = Tip(118)
+	check(words == "Skinning 205 (you have 190)" and red == K.Style.Color("bad"), "too little: red, with one's own beside " .. tostring(words))
+	level = 30
+	words, red = Tip(118)
+	check(words == "Skinning 150" and red == K.Style.Color("rep"), "enough: green")
+	check(Tip(999999) == nil, "nothing on what can't be skinned")
+	family = 1
+	check(Tip(999999) == "Skinning 150", "or by its family")
+	owned = true
+	check(Tip(118) == nil, "not on somebody's pet")
+	family, owned = 3, false
+	check(Tip(999998) == nil, "spiders have no hide")
+	check(Tip(999998, { leftText = "Skinnable" }) == "Skinning 150" and Tip(999998) == "Skinning 150", "what the game says of a corpse is remembered")
+	level = H.secret(30)
+	check(Tip(118) == nil, "a secret level is left alone")
+	level, rank = 30, nil
+	check(Tip(118) == nil, "not without the profession")
+	tips.skinning = "always"
+	check(Tip(118) == "Skinning 150", "unless wanted")
+	tips.skinning, rank = "no", 180
+	check(Tip(118) == nil, "or not at all")
+	tips.skinning = nil
+	GetProfessions, GetProfessionInfo, UnitLevel, UnitCreatureFamily, UnitIsPlayer, UnitPlayerControlled = unpack(before, 1, 6)
+end
 -- The bonuses of things in few words.
 for line, want in pairs({
 	["Equip: Increases healing done by up to 135 and damage done by up to 45 for all magical spells and effects."] = "Healing +135, Spell damage +45",

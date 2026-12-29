@@ -41,6 +41,15 @@ ShardTransferImminentMinimizeButton = CreateFrame("Button", nil, UIParent)
 ShardTransferImminentMinimizeButton:Hide()
 local small = Tex(ShardTransferImminentMinimizeButton, "RedButton-Expand")
 
+-- The note about a friend.
+BNToastFrame = CreateFrame("Button", nil, UIParent)
+BNToastFrame:Hide()
+BNToastFrame.edge = Tex(BNToastFrame, "UI-Toast-Border")
+BNToastFrame.IconTexture = Tex(BNToastFrame, "Interface\\FriendsFrame\\UI-Toast-ToastIcons")
+BNToastFrame.TopLine, BNToastFrame.BottomLine = Text(BNToastFrame, 0.5, 0.8, 1), Text(BNToastFrame, 0.5, 0.5, 0.5)
+BNToastFrame.CloseButton = CreateFrame("Button", nil, BNToastFrame)
+local crossed = Tex(BNToastFrame.CloseButton, "UI-Toast-CloseButton-Up")
+
 -- One of the game's windows, with a piece of each kind.
 local trade = CreateFrame("Frame", "ClassTrainerFrame", UIParent)
 trade:Hide()
@@ -234,6 +243,10 @@ check(Ours(release) == 2 and #G.errors == 0, "and ours is there " .. tostring(G.
 died:Hide()
 died:Show()
 check(Ours(release) == 2, "once only")
+BNToastFrame:Show()
+check(BNToastFrame.edge.alpha == 0 and BNToastFrame.IconTexture.alpha == 1 and crossed.alpha == 0, "the note about a friend: our ground, their sign, our cross")
+BNToastFrame:Hide()
+BNToastFrame:Show()
 local note, fold = ShardTransferImminentFrame, ShardTransferImminentMinimizeButton
 note:Show()
 fold:Show()

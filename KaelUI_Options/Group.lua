@@ -30,7 +30,7 @@ O.AddTab("group", L["Party and raid"], function(page)
 	Row(L["Size of the raid"], "raidSize", sizes)
 	Row(L["Mana in the raid"], "raidMana", mana)
 	choose.Head(L["In both"])
-	Row(L["Harmful effects"], "harm", { { text = L["What I can remove"], value = "mine" }, { text = L["All"], value = "all" } })
+	Row(L["Harmful effects"], "harm", { { text = L["All"], value = "all" }, { text = L["What I can remove"], value = "mine" } })
 	Row(L["My running heals"], "heals", { { text = L["Show"], value = true }, { text = L["Hide"], value = false } })
 	Row(L["While alone"], "solo", { { text = L["Hide"], value = false }, { text = L["Show me"], value = true } })
 	page.drops = choose.drops

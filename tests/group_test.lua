@@ -160,7 +160,13 @@ check(short.filter == "HELPFUL|PLAYER|!RAID_IN_COMBAT" and short.options.candida
 local shields = brogar.effects.heals.groups[3]
 check(shields.filter == "HELPFUL|PLAYER|!RAID_IN_COMBAT" and shields.options.candidateFilters.includeSpellIDs[408510] and shields.options.candidateFilters.includeSpellIDs[974] and shields.options.candidateFilters.includeSpellIDs[324]
 	and shields.options.maxFrameCount == 2, "the shaman's own shields too, long as they are; Earth Shield beside another")
-check(brogar.effects.heals.unit == "party1" and brogar.effects.harm.on and brogar.effects.harm.enabled.group2 == false, "effects: heals, and what can be removed")
+check(brogar.effects.heals.unit == "party1" and brogar.effects.harm.on and brogar.effects.harm.enabled.group2 == true, "effects: heals, and all that harms")
+do
+	local harm = brogar.effects.harm
+	check(harm.groups[1].filter == "HARMFUL|RAID" and harm.groups[2].filter == "HARMFUL|!RAID" and harm.groups[2].options.maxFrameCount == 2, "what can't be removed is asked for too")
+	check(harm.groups[2].buttons[1].count and harm.groups[1].buttons[1].count and not brogar.effects.heals.groups[1].buttons[1].count, "with its stacks")
+	check(harm.line < 3 * GR.ICON and harm.scale > 1, "larger, and two by two on a tile")
+end
 -- Mana
 check(mira.mana:IsShown() and seen(mira.mana.value) == 200 and not brogar.mana:IsShown(), "mana for those who have any")
 G.units.party2.mana = 50
@@ -261,10 +267,10 @@ db.raidFill = "up"
 K:RedrawGroup()
 check(one.health.orientation == "VERTICAL" and one.heal.points[1][3] == "TOPLEFT", "and from below again")
 db.raid = "lines"
-db.harm, db.heals = "all", false
+db.harm, db.heals = "mine", false
 K:RedrawGroup()
 G.tick()
-check(one.look == "lines" and one.clip.height == K.Style.Size("thin") and one.effects.harm.enabled.group2 == true and not one.effects.heals.on, "thin lines, all harm, no heals")
+check(one.look == "lines" and one.clip.height == K.Style.Size("thin") and one.effects.harm.enabled.group2 == false and not one.effects.heals.on, "thin lines, only what can be removed, no heals")
 G.join({ five[1], five[2] })
 db.party = "bars"
 K:RedrawGroup()

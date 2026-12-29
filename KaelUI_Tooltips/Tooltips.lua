@@ -45,7 +45,9 @@ local function OnUnit(tooltip, data)
 	if not art[tooltip] then return end
 	local unit = Known(data.guid) and UnitTokenFromGUID(data.guid) or nil
 	if not Known(unit) then unit = UnitExists("mouseover") and "mouseover" or nil end
-	if unit then PaintLine(tooltip, UnitColor(unit)) end
+	if not unit then return end
+	PaintLine(tooltip, UnitColor(unit))
+	K.Safe(M.AddSkin, tooltip, unit, data)
 end
 
 -- What a thing gives, in few words. (The game lays the tooltip out afterwards, so it becomes smaller by itself.)
@@ -181,7 +183,7 @@ function K:RedrawTooltips()
 end
 
 K:RegisterModule("Tooltips", {
-	defaults = { look = "card", size = 1, place = "game", short = true, owners = true, order = "tiles", weight = "light" },
+	defaults = { look = "card", size = 1, place = "game", short = true, owners = true, order = "tiles", weight = "light", skinning = "own" },
 	OnEnable = function()
 		for _, name in ipairs(NAMES) do
 			local tooltip = _G[name]

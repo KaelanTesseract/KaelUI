@@ -118,7 +118,7 @@ for name in ([[
 	C_UnitAuras GetInventoryItemID IsInInstance IsMounted UnitInVehicle UnitIsDead UnitOnTaxi
 	GetRaidTargetIndex IsResting PetFrame PlayerCastingBarFrame PlayerFrame RAID_CLASS_COLORS RegisterUnitWatch
 	STANDARD_TEXT_FONT TargetFrame UnitAffectingCombat UnitCastingDuration UnitCastingInfo UnitChannelDuration
-	UnitChannelInfo UnitClass UnitClassification UnitPlayerControlled C_VignetteInfo NpcDB UnitExists UnitHealth UnitHealthMax UnitHealthPercent UnitIsConnected
+	UnitChannelInfo UnitClass UnitClassification UnitPlayerControlled UnitCreatureFamily UNIT_SKINNABLE_LEATHER C_VignetteInfo NpcDB UnitExists UnitHealth UnitHealthMax UnitHealthPercent UnitIsConnected
 	UnitIsDeadOrGhost UnitIsGroupLeader UnitIsPlayer UnitIsTapDenied UnitLevel UnitName UnitPower UnitPowerMax
 	UnitPowerPercent UnitPowerType UnitReaction UnregisterUnitWatch issecretvalue
 	error getmetatable ipairs math next pairs pcall select setmetatable string table tonumber tostring type unpack

@@ -39,8 +39,27 @@ return function(G, K, M, page)
 		G.press(row(page == "goods" and 1 or 5), "LeftButton")
 		G.answer()
 		if page == "goods" then window.about.count:SetText("50") M.DrawMarket() end
-	elseif page == "sell" then
+	elseif page == "wish" then
+		window.search:SetText("")
+		G.press(window.go)
+		G.answer()
+		for i = 1, 8 do G.press(row(i), "RightButton") end
 		G.press(window.tabs[2])
+		G.answer()
+		G.tick()
+		C_Item.GetItemNameByID = function(id) return ({ [901] = "Dreamfoil", [902] = "Mountain Silversage", [3371] = "Empty Vial" })[id] or "Item " .. id end
+		C_Item.GetItemIconByID = function(id) return id end
+		local item = M.Favorites()[3].item
+		M.PlanData().made[item] = { 1, 1, 13463, 2, 13465, 1, 3371, 1 }
+		M.KeepPrice(13463, 900)
+		M.KeepPrice(13465, 1100)
+		G.press(row(3), "LeftButton")
+		G.answer()
+		window.about.count:SetText("20")
+		M.DrawMarket()
+		G.tick()
+	elseif page == "sell" then
+		G.press(window.tabs[3])
 		G.press(row(2), "LeftButton")
 		G.answer()
 	else
@@ -48,7 +67,7 @@ return function(G, K, M, page)
 		G.owned = { { auctionID = 1, itemKey = key(912), status = 1, quantity = 20, buyoutAmount = 9800 }, { auctionID = 2, itemKey = key(911), status = 0, quantity = 60, buyoutAmount = 1900, timeLeftSeconds = 71000 },
 			{ auctionID = 3, itemKey = key(913), status = 0, quantity = 40, buyoutAmount = 4000, timeLeftSeconds = 9000 } }
 		G.myBids = { { auctionID = 4, itemKey = key(919), minBid = 52000, bidAmount = 50000, buyoutAmount = 64000, timeLeft = 1, bidder = "x" } }
-		G.press(window.tabs[3])
+		G.press(window.tabs[4])
 		G.answer()
 		G.press(window.check)
 		G.answer()

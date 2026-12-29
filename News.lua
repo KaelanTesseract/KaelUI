@@ -4,6 +4,13 @@
 local K = KaelUI
 
 K.NEWS = {
+	{ version = "0.1.3",
+		{ "The cheapest way to level a profession", "Open your professions and click \"Cheapest way to level\", or type /kui plan. From the prices you saw last it works out which recipes to make, what to buy and where to learn them. You choose whether what you make is disenchanted, goes to the vendor or to the auction house." },
+		{ "Favorites at the auction house", "Right click a thing in the auction house and it is on your list, under \"Favorites\". There you see what it costs now, click it and buy it. The list is the same for all your characters.", tab = "windows" },
+		{ "Buy it or make it", "Choose a favorite that can be made, a potion for one, and you see what its materials cost. If they are cheaper than the finished thing, click them and buy them instead." },
+		{ "More debuffs in the group", "Party and raid also show harmful effects you can't remove, with their stacks. What you can remove also draws a colored ring.", tab = "group" },
+		{ "Skinning in the tooltip", "Point at a beast and the tooltip shows the skinning skill it takes: green if you have it, red if not.", tab = "tips" },
+	},
 	{ version = "0.1.2",
 		{ "Rares", "When a rare comes in sight you hear a sound, see it in 3D and the arrow leads you there. The page lists all rares with a known place: click one and the arrow leads you to where it can stand.", tab = "rares" },
 		{ "Fishing spots on the map", "The world map shows many fishing spots from the start, not only those you found yourself. A click sends the arrow.", tab = "fishing" },

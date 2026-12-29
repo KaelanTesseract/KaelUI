@@ -219,6 +219,10 @@ function M.CreateMost(window)
 	window.most = button
 	button:SetPoint("TOPRIGHT", window.cross, "TOPLEFT", -10, 3)
 	button:SetFrameLevel(window.head:GetFrameLevel() + 5)
+	local plan = UI.Chip(window, L["Cheapest way to level"], function() M.TogglePlan(M.OpenProfession()) end)
+	plan:SetPoint("RIGHT", button, "LEFT", -4, 0)
+	plan:SetFrameLevel(window.head:GetFrameLevel() + 5)
+	window.planChip = plan
 	function button.SetStrong(on) button.Set(L["To the highest skill"], on) end
 	local wait = false
 	panel:SetScript("OnShow", function()

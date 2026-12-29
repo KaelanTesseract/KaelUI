@@ -9,7 +9,7 @@ M.LIST = {
 		"CommunitiesGuildLogFrame", "CommunitiesGuildNewsFiltersFrame", "GuildControlUI", "GuildInviteFrame", "GuildRegistrarFrame", "PetitionFrame", "TabardFrame" },
 	{ "menu", "Game menu and settings", "GameMenuFrame", "SettingsPanel", "AddonList", "HelpFrame", "ReportCheatingDialog" },
 	{ "dialogs", "Questions of the game", "StaticPopup1", "StaticPopup2", "StaticPopup3", "StaticPopup4", "StackSplitFrame", "ReadyCheckFrame", "RolePollPopup", "LFDRoleCheckPopup", "LFGInvitePopup",
-		"ShardTransferImminentFrame", "ShardTransferImminentMinimizeButton" },
+		"ShardTransferImminentFrame", "ShardTransferImminentMinimizeButton", "BNToastFrame", "TimeAlertFrame" },
 	{ "menus", "Right-click menus" }, -- (Menus.lua)
 	{ "auctions", "Auction house", "AuctionHouseFrame", "AuctionHouseMultisellProgressFrame" },
 	{ "professions", "Professions", "ProfessionsFrame", "ProfessionsBookFrame", "ProfessionsCustomerOrdersFrame", "InspectRecipeFrame", "ItemSocketingFrame" },

@@ -48,6 +48,8 @@ return function(G)
 		say("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
 	end
 	A.SearchForFavorites = function() call("favorites") say("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED") end
+	A.SearchForItemKeys = function(keys, sorts) assert(#sorts > 0) call("keys", #keys) say("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED") end
+	A.HasMaxFavorites = function() return false end
 	A.GetBrowseResults = function()
 		local list = {}
 		for i, own in ipairs(G.found) do list[i] = { itemKey = key(own[1]), minPrice = own[2], totalQuantity = own[3], containsOwnerItem = false } end

@@ -42,7 +42,7 @@ end
 function K:GroupExample() return GR.example end
 
 K:RegisterModule("Group", {
-	defaults = { on = true, party = "tiles", raid = "tiles", partyWay = "auto", raidColumns = 8, partySize = 0.85, raidSize = 0.85, partyMana = "all", raidMana = "all", partyFill = "up", raidFill = "up", solo = false, heals = true, harm = "mine", clicks = {}, ranks = false, partyPets = "off", raidPets = "off", healers = "off", healersWho = "role", healersMe = true, healersSize = 1, card = "key", cardLook = "names", cardScale = 0.8 },
+	defaults = { on = true, party = "tiles", raid = "tiles", partyWay = "auto", raidColumns = 8, partySize = 0.85, raidSize = 0.85, partyMana = "all", raidMana = "all", partyFill = "up", raidFill = "up", solo = false, heals = true, harm = "all", clicks = {}, ranks = false, partyPets = "off", raidPets = "off", healers = "off", healersWho = "role", healersMe = true, healersSize = 1, card = "key", cardLook = "names", cardScale = 0.8 },
 	OnEnable = function()
 		K.Safe(GR.CreateCard)
 		K:AfterCombat(function()

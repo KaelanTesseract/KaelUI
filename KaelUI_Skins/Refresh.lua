@@ -37,3 +37,29 @@ function M.OWN.ShardTransferImminentMinimizeButton(button)
 	end
 	Sign()
 end
+
+-- The notes about friends (somebody has come or gone) and about the time played.
+local function Close(button)
+	if not button or not Bare(button, "button", "ink", 0) then return end
+	local cross = UI.Text(button, "body")
+	cross:SetPoint("CENTER", button, "CENTER", 0, 0)
+	cross:SetText("×")
+	local function Rest() cross:SetTextColor(Style.Color("muted")) end
+	Rest()
+	button:HookScript("OnEnter", function() cross:SetTextColor(Style.Color("ink")) end)
+	button:HookScript("OnLeave", Rest)
+end
+
+local function Note(frame)
+	Bare(frame, "card", "menu", 0.95)
+	Close(frame.CloseButton)
+	if frame.IconTexture then frame.IconTexture:SetAlpha(1) end -- (who it is about: a friend, a message, a group)
+	for _, key in ipairs({ "TopLine", "MiddleLine", "BottomLine", "DoubleLine", "Text" }) do
+		local text = frame[key]
+		if text then
+			Style.Font(text, "tipSmall")
+			text:SetTextColor(Style.Color((key == "TopLine" or key == "Text") and "ink" or "soft"))
+		end
+	end
+end
+M.OWN.BNToastFrame, M.OWN.TimeAlertFrame = Note, Note

@@ -10,4 +10,6 @@
 
 Arrange.lua
 Write.lua
+SkinList.lua
+Skins.lua
 Tooltips.lua

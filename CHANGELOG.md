@@ -1,5 +1,35 @@
 # KaelUI
 
+## 0.1.3
+
+After the update, restart the game once: `/reload` is not enough this time.
+
+### New: the cheapest way to level a profession
+
+Where: your professions, "Cheapest way to level" at the top right, or `/kui plan`.
+
+- It works out which recipes to make from your skill up to 75, 150, 225 or 300, always anew from the prices you saw last. At the auction house "Ask for fresh prices" gets them all.
+- For Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring, Cooking and First Aid, with every recipe a trainer teaches or a vendor sells.
+- Choose what becomes of the things you make: disenchanted, to the vendor, to the auction house, or whatever brings the most. Each shows what the whole way costs.
+- A shopping list with what you still lack. One click puts it on your favorites at the auction house.
+- A click on a step leads you to the trainer or vendor of its recipe.
+
+### New: favorites at the auction house
+
+Where: the auction house, "Favorites" beside "Buy".
+
+- Right click a thing under "Buy" and it is on your list; right click it there to take it off. A thing that stacks can be linked from the bags too, with Shift and a click.
+- The list shows what everything costs now, and what is not on offer. Click a favorite and buy it on the right.
+- It remembers how many you want of each.
+- If a favorite can be made (a potion, for one), its materials and their prices are below the offers, and the list says "cheaper to make". Click a material to buy it, as many as you need.
+- The list is the same for all your characters. The favorites of the game's own auction house are taken over once.
+
+### Changed
+
+- Party and raid show harmful effects you can't remove too now (two of each kind), larger and with their stacks. Only what you can remove draws the coloured ring. The old way: settings, "Party and raid", "Harmful effects".
+- The tooltip of a creature that can be skinned shows the skill it takes: green if you have it, red if not. Settings, "Tooltips": only with skinning, always or never.
+- The note that a friend came online or went offline has the look of the rest.
+
 ## 0.1.2
 
 After the update, restart the game once: `/reload` is not enough this time.

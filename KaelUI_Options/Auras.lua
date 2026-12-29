@@ -44,6 +44,7 @@ if tips then O.AddTab("tips", L["Tooltips"], function(page)
 		{ text = L["Strong"], value = "medium" } }, Redraw)
 	Row("Tooltips", L["Order in the tooltips"], "order", { { text = L["Symbol and tiles"], value = "tiles" }, { text = L["As in the game"], value = "game" } }, Redraw)
 	Row("Tooltips", L["Who has it"], "owners", { { text = L["Shown"], value = true }, { text = L["Hidden"], value = false } }, Redraw)
+	Row("Tooltips", L["Skinning skill it takes"], "skinning", { { text = L["If you have skinning"], value = "own" }, { text = L["Always"], value = "always" }, { text = L["No"], value = "no" } }, function() end)
 	Row("Tooltips", L["Bonuses"], "short", { { text = L["Short"], value = true }, { text = L["As in the game"], value = false } }, Redraw)
 	if K:GetModule("Windows") then
 		Row("Windows", L["Prices in tooltips"], "marketTips", { { text = L["Show them"], value = true }, { text = L["No"], value = false } }, function() end)

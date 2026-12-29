@@ -115,7 +115,7 @@ return function(G)
 	function UnitSex() return 2 end
 	function UnitLevel() return 60 end
 	G.factions = {}
-	C_Reputation = { GetNumFactions = function() return #G.factions end, GetFactionDataByIndex = function(i) return G.factions[i] end,
+	C_Reputation = { GetFactionDataByID = function() end, GetNumFactions = function() return #G.factions end, GetFactionDataByIndex = function(i) return G.factions[i] end,
 		ExpandFactionHeader = call("expand"), CollapseFactionHeader = call("collapse"), SetWatchedFactionByIndex = call("watch") }
 	C_GossipInfo.GetFriendshipReputation = function() return { friendshipFactionID = 0 } end
 	G.skills = {}
