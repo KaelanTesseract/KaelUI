@@ -109,6 +109,7 @@ function draw.All(plate)
 	draw.Health(plate)
 	draw.Line(plate)
 	draw.Mark(plate)
+	N.DrawEffects(plate)
 end
 
 function N.Draw(plate, part) K.Safe(draw[part], plate) end
@@ -177,5 +178,6 @@ function N.Remove(unit)
 	plate:SetParent(UIParent)
 	if plate.blizzard then Seen(plate.blizzard) end
 	plate.unit, plate.base, plate.blizzard = nil, nil, nil
+	N.DrawEffects(plate) -- (none without a unit)
 	spare[#spare + 1] = plate
 end

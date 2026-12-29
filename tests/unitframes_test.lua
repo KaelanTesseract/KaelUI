@@ -132,6 +132,29 @@ UF.DrawProgress()
 check(near(xp.rested.width, 114) and xp.name.text:find("150"), "more than the level needs: to the bar's end")
 G.rested = nil
 UF.DrawProgress()
+-- What the quests in the log bring
+local log = { { isHeader = true, title = "Barrens" }, { questID = 11, xp = 100, done = true }, { questID = 12, xp = 150 }, { questID = 13, xp = 900, isHidden = true } }
+C_QuestLog.GetNumQuestLogEntries = function() return #log, 2 end
+C_QuestLog.GetInfo = function(i) return log[i] end
+local function quest(id) for _, q in ipairs(log) do if q.questID == id then return q end end end
+C_QuestLog.ReadyForTurnIn = function(id) return quest(id).done end
+C_QuestLog.IsComplete = C_QuestLog.ReadyForTurnIn
+function GetQuestLogRewardXP(id) return quest(id).xp end
+BreakUpLargeNumbers = BreakUpLargeNumbers or tostring
+local unitDB = K:GetDB("UnitFrames")
+check(not xp.quests:IsShown() and not xp.ready:IsShown(), "nothing about quests unless wanted")
+unitDB.questsReady = true
+W.fireEvent("QUEST_LOG_UPDATE")
+check(xp.quests:IsShown() and xp.quests.text:find("100") and xp.quests.text:find("10 %%") and not xp.quests.text:find("250"), "finished quests: " .. tostring(xp.quests.text))
+check(near(xp.ready.width, 30) and not xp.all:IsShown(), "and their stretch of the bar")
+unitDB.questsAll = true
+UF.DrawProgress()
+check(xp.quests.text:find("250") and xp.quests.text:find("25 %%") and near(xp.all.width, 45), "the whole log, without what is hidden")
+log[2].xp = 5000
+W.fireEvent("QUEST_LOG_UPDATE")
+check(near(xp.ready.width, 114) and not xp.all:IsShown(), "at most to the bar's end")
+log[2].xp = 100
+UF.DrawProgress()
 G.faction = { factionID = 576, name = "Timbermaw Hold", reaction = 5, currentReactionThreshold = 3000, nextReactionThreshold = 9000, currentStanding = 6000 }
 W.fireEvent("UPDATE_FACTION")
 check(rep.shown and near(rep.bar.value, 0.5) and rep.name.text == "Timbermaw Hold, Friendly" and rep.point[5] < 0, "the watched reputation below it")

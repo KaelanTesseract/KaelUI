@@ -10,6 +10,11 @@ K:RegisterModule("Fishing", {
 		F.PlaceCast()
 		F.CreateSigns()
 		F.CreateShare()
+		-- New prices while the guide is open.
+		local prices = CreateFrame("Frame")
+		prices:RegisterEvent("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+		prices:RegisterEvent("AUCTION_HOUSE_BROWSE_RESULTS_ADDED")
+		prices:SetScript("OnEvent", function() F.Changed() end)
 		F.ready = true
 	end,
 })

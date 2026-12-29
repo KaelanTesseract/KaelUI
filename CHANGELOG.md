@@ -1,5 +1,12 @@
 # KaelUI
 
+## 0.1.1
+
+- Nameplates: your own effects (dots) now show over every enemy, not only over your target. The options also offer only the target, or none.
+- Experience bar: can show what your finished quests bring, and all quests in your log (Options, General).
+- Fishing guide: auction prices beside each catch, what a catch brings on average in each water, and "Best paid" puts the best waters first. The prices come from a full scan at the auction house.
+- Professions: "To the highest skill" unfolds a panel beside the window. It shows per profession which gear, enchantments and food add to the skill, where they come from, what you already have, and who teaches the next rank.
+
 ## 0.1.0
 
 The first version.

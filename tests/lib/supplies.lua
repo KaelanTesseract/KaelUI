@@ -12,7 +12,7 @@ return function(G)
 	C_Container.GetContainerNumSlots = function(bag) return bag == 0 and #G.bag + 1 or 0 end
 	C_Container.GetContainerItemInfo = function(_, slot) local id = G.bag[slot] return id and { itemID = id, stackCount = 1 } or nil end
 	C_Item.GetItemInfoInstant = function(id) return id, "", "", "", 1000 + id, G.goods[id][1], G.goods[id][2] end
-	C_Item.GetItemInfo = function(id) return "thing", nil, 1, 1, G.goods[id][4] end
+	C_Item.GetItemInfo = function(id) return "thing", nil, 1, 1, G.goods[id] and G.goods[id][4] end
 	C_Item.GetItemSpell = function(id) return G.goods[id][3], 1 end
 	C_Item.GetItemCount = function(id) return G.goods[id][5] end
 	C_Item.GetItemCooldown = function() return 0, 0, true end

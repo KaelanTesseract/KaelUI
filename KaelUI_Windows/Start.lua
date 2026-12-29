@@ -40,7 +40,7 @@ function K:ResetWindows()
 	K:RedrawWindows()
 end
 
-local defaults = { vendor = "card", loot = "card", rolls = "card", talk = "card", character = "card", spells = "card", map = "list", flights = "all", people = "profile", crafts = "card", craftRarity = false, market = "card", trainer = "card", inspect = "card", vault = "card", groups = "card", mounts = "card", ready = "card", party = "card", macros = "card", calendar = "card", legacy = "card", mog = "card", mountsUsable = false, mountsMissing = true, vaultKinds = false, marketTime = 3, marketTips = true, marketSpace = true, friendsOff = true, guildOff = false, allOff = false, mapLarge = false, ranks = false, future = false, space = true, edge = "left", scale = 0.9 }
+local defaults = { vendor = "card", loot = "card", rolls = "card", talk = "card", character = "card", spells = "card", map = "list", flights = "all", people = "profile", crafts = "card", craftRarity = false, craftMost = false, market = "card", trainer = "card", inspect = "card", vault = "card", groups = "card", mounts = "card", ready = "card", party = "card", macros = "card", calendar = "card", legacy = "card", mog = "card", mountsUsable = false, mountsMissing = true, vaultKinds = false, marketTime = 3, marketTips = true, marketSpace = true, friendsOff = true, guildOff = false, allOff = false, mapLarge = false, ranks = false, future = false, space = true, edge = "left", scale = 0.9 }
 for key, value in pairs(PLACE) do defaults[key] = value end
 
 K:RegisterModule("Windows", {

@@ -11,7 +11,7 @@ local FEW = 30 -- (fewer catches than this: said so)
 local COLOR = { none = "bad", some = "warn", all = "rep" }
 local window
 local rows, bites = {}, {}
-local picked, suited = nil, false
+local picked, suited, dear = nil, false, false -- (dear: what brings the most first)
 
 BINDING_NAME_KAELUI_FISH = L["Start or stop fishing"]
 BINDING_NAME_KAELUI_FISHGUIDE = L["Fishing guide"]
@@ -75,7 +75,16 @@ local function DrawWaters(skill)
 	local best, here, n = skill and F.Best(skill.all), F.Here(), 0
 	local list = {}
 	for _, zone in ipairs(F.order) do if not suited or not best or best[zone.map] then list[#list + 1] = zone end end
+	local worth, rough = {}, {}
+	if dear then
+		for _, zone in ipairs(list) do
+			local copper, all = F.WaterWorth(zone.map)
+			worth[zone], rough[zone] = copper, all < FEW
+		end
+	end
 	table.sort(list, function(a, b)
+		if dear and rough[a] ~= rough[b] then return rough[b] end -- (what rests on few catches comes last)
+		if dear and worth[a] ~= worth[b] then return worth[a] > worth[b] end
 		if a.least ~= b.least then return a.least < b.least end
 		return F.ZoneName(a.map) < F.ZoneName(b.map)
 	end)
@@ -83,12 +92,23 @@ local function DrawWaters(skill)
 		local row = rows[i] or Row(i)
 		rows[i], row.zone, row.fits, n = row, zone, skill and F.Fits(zone, skill.all), i
 		row.name:SetText(zone.map == here and L["%s (you are here)"]:format(F.ZoneName(zone.map)) or F.ZoneName(zone.map))
-		row.need:SetText(("%d – %d"):format(zone.least, zone.sure))
+		if not dear then row.need:SetText(("%d – %d"):format(zone.least, zone.sure))
+		elseif worth[zone] < 1 then row.need:SetText("–")
+		else row.need:SetText((rough[zone] and "~ " or "") .. UI.Coins(math.floor(worth[zone]))) end
 		row:Show()
 		PaintRow(row)
 	end
 	for i = n + 1, #rows do rows[i]:Hide() end
 	window.list:SetHeight(math.max(1, n * ROW))
+end
+
+-- How long ago a price was seen.
+function F.Ago(when)
+	local hours = math.floor(math.max(0, time() - when) / 3600)
+	if hours < 1 then return L["just now"] end
+	if hours < 24 then return L[hours == 1 and "%d hour ago" or "%d hours ago"]:format(hours) end
+	local days = math.floor(hours / 24)
+	return L[days == 1 and "%d day ago" or "%d days ago"]:format(days)
 end
 
 -- ---- what bites -----------------------------------------------------------------------------------------------------------------
@@ -105,7 +125,9 @@ local function Bite(i)
 	row.name, row.share, row.own = UI.Text(row, "body"), UI.Text(row, "body"), UI.Text(row, "note", "muted")
 	row.share:SetPoint("TOPRIGHT", row, "TOPRIGHT", -6, -5)
 	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 42, -5)
-	row.name:SetPoint("RIGHT", row.share, "LEFT", -8, 0)
+	row.price = UI.Text(row, "note", "muted")
+	row.price:SetPoint("TOPRIGHT", row, "TOPRIGHT", -62, -6)
+	row.name:SetPoint("RIGHT", row.price, "LEFT", -8, 0)
 	row.name:SetJustifyH("LEFT")
 	row.name:SetWordWrap(false)
 	row.track, row.bar = row:CreateTexture(nil, "BORDER"), row:CreateTexture(nil, "ARTWORK")
@@ -128,8 +150,12 @@ end
 local function DrawBites()
 	local list, all, own, theirs = {}, 0, 0, 0
 	if picked then list, all, own, theirs = F.Catches(picked) end
+	local oldest
 	for i, one in ipairs(list) do
 		local row = bites[i] or Bite(i)
+		local price, when = F.WorthOf(one.id)
+		if when then oldest = math.min(oldest or when, when) end
+		row.price:SetText(price and (when and UI.Coins(price) or L["Vendor"] .. " " .. UI.Coins(price)) or "")
 		bites[i], row.id = row, one.id
 		row.icon:SetTexture(C_Item.GetItemIconByID(one.id))
 		row.name:SetText(F.ItemName(one.id))
@@ -152,6 +178,10 @@ local function DrawBites()
 		if all < FEW then words = words .. " " .. L["So few that the shares are rough."] end
 	end
 	window.based:SetText(words)
+	local worth = #list > 0 and F.WaterWorth(picked) or 0
+	window.worth:SetText(worth >= 1 and L["%s a catch"]:format(UI.Coins(math.floor(worth))) or "")
+	window.priced:SetText(#list == 0 and "" or oldest and L["Oldest auction price: %s"]:format(F.Ago(oldest))
+		or L["No auction prices yet: do a full scan at the auction house once."])
 end
 
 -- ---- the head -------------------------------------------------------------------------------------------------------------------
@@ -163,8 +193,9 @@ local function DrawHead(skill)
 	window.step:SetTextColor(Style.Color(step and skill.rank >= step.from and "warn" or "muted"))
 	window.way.step = step
 	window.way:SetShown(step ~= nil and step.map ~= nil and K.LeadTo ~= nil)
-	window.all.Set(L["All waters"], not suited)
+	window.all.Set(L["All"], not suited)
 	window.suit.Set(L["Right for you"], suited)
+	window.dear.Set(L["Best paid"], dear)
 end
 
 function F.DrawGuide()
@@ -212,10 +243,12 @@ local function Create()
 	end)
 	window.way:SetPoint("TOPRIGHT", window, "TOPRIGHT", -PAD, -72)
 
-	window.all = UI.Chip(window, L["All waters"], function() suited = false; F.DrawGuide() end)
+	window.all = UI.Chip(window, L["All"], function() suited = false; F.DrawGuide() end)
 	window.suit = UI.Chip(window, L["Right for you"], function() suited = true; window.waters.To(0); F.DrawGuide() end)
 	window.all:SetPoint("TOPLEFT", window, "TOPLEFT", PAD, -HEAD + 24)
 	window.suit:SetPoint("LEFT", window.all, "RIGHT", 6, 0)
+	window.dear = UI.Chip(window, L["Best paid"], function() dear = not dear; window.waters.To(0); F.DrawGuide() end)
+	window.dear:SetPoint("LEFT", window.suit, "RIGHT", 6, 0)
 	window.waters, window.bites = UI.Scroller(window), UI.Scroller(window)
 	window.waters:SetPoint("TOPLEFT", window, "TOPLEFT", PAD, -HEAD - 8)
 	window.waters:SetSize(LEFT, HIGH - HEAD - 8 - PAD)
@@ -225,11 +258,14 @@ local function Create()
 
 	window.place, window.based, window.source = UI.Text(window, "name"), UI.Text(window, "note", "muted"), UI.Text(window, "note", "muted")
 	window.place:SetPoint("TOPLEFT", window, "TOPLEFT", 2 * PAD + LEFT, -HEAD + 22)
+	window.worth, window.priced = UI.Text(window, "body"), UI.Text(window, "note", "muted")
+	window.worth:SetPoint("TOPRIGHT", window, "TOPRIGHT", -PAD - 6, -HEAD + 20)
+	window.priced:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 2 * PAD + LEFT, PAD + 12)
 	window.based:SetPoint("TOPLEFT", window.place, "BOTTOMLEFT", 0, -4)
 	window.based:SetWidth(RIGHT)
 	window.based:SetJustifyH("LEFT")
 	window.bites:SetPoint("TOPLEFT", window, "TOPLEFT", 2 * PAD + LEFT, -HEAD - 44)
-	window.bites:SetSize(RIGHT, HIGH - HEAD - 44 - PAD - 22)
+	window.bites:SetSize(RIGHT, HIGH - HEAD - 44 - PAD - 38)
 	window.fish = CreateFrame("Frame", nil, window.bites)
 	window.fish:SetSize(RIGHT, 1)
 	window.bites:SetScrollChild(window.fish)

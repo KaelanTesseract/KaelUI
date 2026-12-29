@@ -111,3 +111,26 @@ function F.ItemName(id)
 	end
 	return name or "…"
 end
+
+-- ---- what it brings --------------------------------------------------------------------------------------------------------------
+local CUT = 0.95 -- (what the auction house leaves of a sale)
+
+-- What one of it brings: copper, and when an auction showed it (nil: that is what a vendor pays). Nothing where neither is known.
+function F.WorthOf(id)
+	local price, when
+	if K.AuctionPrice then price, when = K:AuctionPrice(id) end
+	local vendor = select(11, C_Item.GetItemInfo(id)) or 0
+	if price and price * CUT > vendor then return price, when end
+	if vendor > 0 then return vendor end
+end
+
+-- What a catch brings there on average, after the auction house's cut; and on how many catches that rests.
+function F.WaterWorth(map)
+	local list, all = F.Catches(map)
+	local worth = 0
+	for _, one in ipairs(list) do
+		local price, when = F.WorthOf(one.id)
+		worth = worth + (price or 0) * (when and CUT or 1) * one.share
+	end
+	return worth, all
+end

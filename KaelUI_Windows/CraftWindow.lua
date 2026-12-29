@@ -486,6 +486,7 @@ function M.DrawCrafts()
 	Paint()
 	window.none:SetShown(#items == 0 and now ~= nil)
 	DrawAbout()
+	K.Safe(M.DrawMost)
 end
 
 function M.FreshCrafts()
@@ -692,6 +693,7 @@ local function CreateCrafts()
 	end)
 	window.rarity:SetPoint("LEFT", window.share, "RIGHT", 6, 0)
 	CreateAbout()
+	M.CreateMost(window)
 	menu = M.Picker(window)
 	window.menuChips = menu.chips
 	CreateCaster()

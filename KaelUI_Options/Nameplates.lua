@@ -23,7 +23,8 @@ O.AddTab("plates", L["Nameplates"], function(page)
 	Row(L["Length of the line"], "length", { { text = "60 %", value = 0.6 }, { text = "80 %", value = 0.8 }, { text = "100 %", value = 1 },
 		{ text = "120 %", value = 1.2 }, { text = "150 %", value = 1.5 } })
 	Row(L["Colour of the line"], "color", { { text = L["Friend or enemy"], value = "attitude" }, { text = L["Threat"], value = "threat" } })
-	Row(L["My effects on target"], "effects", shown)
+	Row(L["My effects (dots)"], "effects", { { text = L["On all enemies"], value = true }, { text = L["Only on the target"], value = "target" },
+		{ text = L["Hide"], value = false } })
 	Row(L["Cast bar at the target"], "castbar", shown)
 	page.drops = choose.drops
 

@@ -52,4 +52,19 @@ return function(G, K, M, page)
 	end
 	GameTooltip:Hide()
 	assert(#G.errors == 0, G.errors[1])
+	if os.getenv("MOST") then
+		getmetatable(UIParent:CreateFontString()).__index.GetStringHeight = function(own) -- (about: how the words will wrap)
+			local _, letters = (own.text or ""):gsub("[^\128-\191]", "")
+			return letters == 0 and 0 or math.ceil(letters / ((own.width or 400) / (own.font[2] * 0.4))) * own.font[2] * 1.2
+		end
+		G.jobs[#G.jobs + 1] = { "Kürschnerei", 2, 289, 300, 393, spells = {} }
+		G.jobs[#G.jobs + 1] = { "Angeln", 3, 210, 225, 356, spells = {} }
+		C_Item.GetItemNameByID = function(id) return ({ [12709] = "Pip's Skinner", [273054] = "Cartilage Shapers" })[id] or "Item " .. id end
+		C_Spell.GetSpellName = function() return "Enchant Gloves - Advanced Skinning" end
+		GetInventoryItemID = function() end
+		C_Item.GetItemCount = function() return 0 end
+		GetInventoryItemLink = function(_, slot) return slot == 10 and "|Hitem:1:8210:|h[x]|h" or nil end
+		M.crafts.most:Click()
+		for _, chip in ipairs(M.mostPanel.chips) do if chip.line == tonumber(os.getenv("MOST")) then chip:Click() end end
+	end
 end

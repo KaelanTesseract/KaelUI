@@ -88,6 +88,7 @@ check(about.name.text ~= "Great Potion" and about.make:IsShown(), "and back to t
 -- Prices: from the vendor and the auction house.
 G.auctions = { { itemKey = { itemID = 501 }, minPrice = 1000 }, { itemKey = { itemID = 601 }, minPrice = 100 }, { itemKey = { itemID = 602, itemSuffix = 7 }, minPrice = 1 } }
 W.fireEvent("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+check((K:AuctionPrice(601)) == 100, "other modules can ask")
 check(M.PriceOf(601) == 100 and M.PriceOf(602) == nil, "auctions are remembered, things with a suffix are not")
 W.fireEvent("COMMODITY_SEARCH_RESULTS_UPDATED", 602)
 check(M.PriceOf(602) == 77, "materials too")

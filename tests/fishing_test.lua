@@ -237,6 +237,33 @@ guide.suit:Click()
 check(shown() == 14, "only those that suit: " .. shown())
 for _, row in ipairs(guide.rows) do if row:IsShown() and row.zone.map == 1440 then row:Click() end end
 check(guide.place.text == "Map 1440" and guide.based.text:find("Nobody"), "a water nobody told of")
+-- What it brings
+check(guide.worth.text == "" and guide.priced.text == "", "no list, no prices")
+local prices, vendor = {}, {}
+C_Item.GetItemInfo = function(id) return "thing", nil, 1, 1, 1, "", "", 1, "", 1, vendor[id] end
+local function pick(map) for _, row in ipairs(guide.rows) do if row:IsShown() and row.zone.map == map then row:Click() end end end
+guide.all:Click()
+pick(1411)
+check(guide.priced.text:find("full scan") and guide.fishRows[1].price.text == "", "nothing known: what to do")
+function K:AuctionPrice(id) if prices[id] then return prices[id], time() - 7200 end end
+local first, second = guide.fishRows[1].id, guide.fishRows[2].id
+prices[first], prices[second], vendor[second] = 1000, 10, 50
+F.DrawGuide()
+check(guide.fishRows[1].price.text == K.UI.Coins(1000) and guide.fishRows[2].price.text:find(K.L["Vendor"]), "the auction's price, or the vendor's where that is more")
+check(guide.priced.text:find("2 hours ago"), "how old: " .. guide.priced.text)
+local shares = {}
+for _, one in ipairs((F.Catches(1411))) do shares[one.id] = one.share end
+check(math.abs(F.WaterWorth(1411) - (950 * shares[first] + 50 * shares[second])) < 1e-6 and guide.worth.text ~= "", "a catch on average, after the auction house's cut")
+guide.dear:Click()
+local last, wasRough = math.huge, false
+for _, row in ipairs(guide.rows) do if row:IsShown() then
+	local worth, all = F.WaterWorth(row.zone.map)
+	if all < 30 and not wasRough then wasRough, last = true, math.huge end
+	check(worth <= last and (all < 30) == wasRough, "the best paid first, rough ones after them")
+	last = worth
+end end
+guide.dear:Click()
+check(guide.rows[1].need.text:find("–") and guide.rows[1].need.text:find("%d"), "and back to the skill")
 guide:GetScript("OnKeyDown")(guide, "ESCAPE")
 check(not guide:IsShown(), "escape closes it")
 K:PickFish(nil, "RightButton")

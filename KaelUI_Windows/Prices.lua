@@ -86,6 +86,9 @@ function M.SeenPrice(item)
 	if seen then return seen[1], seen[2] end
 end
 
+-- The same for the other modules (the fishing guide).
+function K:AuctionPrice(item) return M.SeenPrice(item) end
+
 function M.SaleOf(item, count)
 	local seen = Tables()[item]
 	if seen then return seen[1] * count * CUT, seen[2] end

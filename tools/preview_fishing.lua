@@ -35,5 +35,11 @@ return function(G, K)
 		map:Show()
 		G.W.update(0.3)
 	end
-	if os.getenv("GUIDE") then K:ToggleFishGuide() end
+	if os.getenv("GUIDE") then
+		local prices = { [6361] = 1250, [6358] = 2380, [6522] = 9900, [3820] = 1800, [6359] = 3100 }
+		function K:AuctionPrice(id) if prices[id] then return prices[id], time() - 7200 end end
+		C_Item.GetItemInfo = function(id) return "thing", nil, 1, 1, 1, "", "", 1, "", 1, 8 end
+		K:ToggleFishGuide()
+		if os.getenv("DEAR") then F.guide.dear:Click() end
+	end
 end

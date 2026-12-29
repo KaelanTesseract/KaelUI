@@ -14,7 +14,7 @@ for _, n in ipairs({ "Auctionator", "Aurora (DaylightUI Plugin)", "AuroraGuide",
 G.addons(on)
 G.ms = { Questie = 0.41, ["DBM-Core"] = 0.18, AtlasLootForever = 0.06, KaelUI = 0.02, KaelUI_UnitFrames = 0.01, TomTom = 0.02 }
 G.loadable.KaelUI_Options = function() H.loadModule("KaelUI_Options", {}) end
-if not tab:find("^hud") then K:RegisterModule("UnitFrames", { defaults = { scale = 0.72 } }) end
+if not tab:find("^hud") then K:RegisterModule("UnitFrames", { defaults = { scale = 0.72, questsReady = true, questsAll = false } }) end
 K:RegisterModule("Bars", { defaults = { fade = { left = "ooc", right = "ooc", middle = "never", menu = "never" }, alpha = 0, delay = 4 } })
 if tab == "meter" then K:RegisterModule("Meter", { defaults = { view = "side", ground = "haze", show = "always", rows = 5 } }) end
 function K:ArrangeBars() end

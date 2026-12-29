@@ -1,21 +1,18 @@
--- What only the target's plate has: our effects over it and its cast under it. There is one of each, going from plate to plate.
+-- Our effects over the plates, and what only the target's has: its cast under it. There is one cast bar, going from plate to plate.
 local _, N = ...
 local K = KaelUI
 local UI, Style = K.UI, K.Style
 
 local TIME, GAP, MOST = 15, 4, 6 -- (TIME: the effect's time under its icon)
+local SMALL, OVER, OVER_TARGET = 0.75, 22, 30 -- (icons over a plate that isn't the target's are smaller; how far they stand over the line)
 
 local current -- the target's plate
 local extras
 
-local function Create()
-	extras = CreateFrame("Frame", nil, UIParent)
-	extras:SetSize(190, 30)
-	extras:Hide()
-
+-- ---- our effects ------------------------------------------------------------------------------------------------
+local function CreateEffects(plate)
 	local size = Style.Size("auraIconPlate")
-	local row = CreateFrame("AuraContainer", nil, extras, "CustomAuraContainerTemplate")
-	row:SetPoint("BOTTOMLEFT", extras, "TOPLEFT", 0, 10)
+	local row = CreateFrame("AuraContainer", nil, plate, "CustomAuraContainerTemplate")
 	row:SetFlowLayoutAnchorPoint("BOTTOMLEFT")
 	row:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Up)
 	row:SetFlowLayoutMaximumLineSize(MOST * (size + GAP))
@@ -24,8 +21,32 @@ local function Create()
 		initializeFrame = UI.AuraIcon(size, "plate", true),
 		layout = { elementSpacing = GAP, lineSpacing = GAP, groupSpacing = GAP, elementWidth = size, elementHeight = size + TIME },
 	})
-	row:SetUnit("target")
-	extras.effects = row
+	plate.effects = row
+end
+
+-- The setting: true over every enemy, "target" over the target only, false nowhere.
+function N.DrawEffects(plate)
+	local wanted = K:GetDB("Nameplates").effects
+	local on = plate.unit ~= nil and not plate.friend and (wanted == true or wanted == "target" and plate.target) or false
+	if not on and not plate.effects then return end
+	if not plate.effects then CreateEffects(plate) end
+	local row = plate.effects
+	if on then
+		local scale = plate.target and 1 or SMALL
+		row:SetScale(scale)
+		row:ClearAllPoints()
+		row:SetPoint("BOTTOMLEFT", plate.bar, "TOPLEFT", 0, (plate.target and OVER_TARGET or OVER) / scale)
+		row:SetUnit(plate.unit)
+	end
+	row:SetEnabled(on)
+	row:SetShown(on)
+end
+
+-- ---- the target's cast --------------------------------------------------------------------------------------------
+local function Create()
+	extras = CreateFrame("Frame", nil, UIParent)
+	extras:SetSize(190, 30)
+	extras:Hide()
 
 	local cast = CreateFrame("Frame", nil, extras)
 	cast:SetHeight(20)
@@ -49,8 +70,6 @@ function N.DrawExtras()
 	if not current then return end
 	local db = K:GetDB("Nameplates")
 	local enemy = not current.friend
-	extras.effects:SetEnabled(db.effects and enemy)
-	extras.effects:SetShown(db.effects and enemy)
 	if db.castbar and enemy then UI.DrawCast(extras.cast, "target") else UI.ClearCast(extras.cast) end
 end
 
@@ -61,7 +80,6 @@ function N.LeaveTarget(plate)
 	extras:Hide()
 	extras:ClearAllPoints()
 	extras:SetParent(UIParent)
-	extras.effects:SetEnabled(false)
 	UI.ClearCast(extras.cast)
 end
 
@@ -97,5 +115,4 @@ function N.FindTarget()
 	extras.cast:SetPoint("TOPRIGHT", plate.bar, "BOTTOMRIGHT", 0, -4)
 	extras:Show()
 	N.DrawExtras()
-	extras.effects:UpdateAllAuras()
 end

@@ -36,17 +36,27 @@ O.AddTab("general", L["General"], function(page)
 	page.language:SetWidth(150)
 	page.language:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -150)
 
+	local quests = O.Rows(page, -200)
+	local shown = { { text = L["Show"], value = true }, { text = L["Hide"], value = false } }
+	local function Quests(label, key)
+		quests.Add(label, shown, function() return K:GetDB("UnitFrames") end, key, function() K:RefreshStyle() end)
+	end
+	Quests(L["XP of finished quests"], "questsReady")
+	Quests(L["XP of the quest log"], "questsAll")
+	page.quests = quests.drops
+
 	page.move = UI.Button(page, L["Move the interface's parts"], function()
 		O.window:Hide()
 		K:SetMoving(true)
 	end)
 	page.move:SetWidth(O.INNER)
-	O.Mark(page, L["Move the interface's parts"], -206)
-	page.move:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -206)
+	O.Mark(page, L["Move the interface's parts"], quests.y - 6)
+	page.move:SetPoint("TOPLEFT", page, "TOPLEFT", 0, quests.y - 6)
 
 	function page.Refresh()
 		page.message.Set(KaelUIDB.addons.quiet and "off" or "on")
 		page.language.Refresh()
 		page.size.Refresh()
+		quests.Refresh()
 	end
 end)

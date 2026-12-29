@@ -31,6 +31,8 @@ PeopleWindow.lua
 Prices.lua
 Crafts.lua
 Missing.lua
+Most.lua
+MostPanel.lua
 CraftWindow.lua
 Market.lua
 MarketWindow.lua

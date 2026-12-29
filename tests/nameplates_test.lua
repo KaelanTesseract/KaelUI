@@ -90,15 +90,20 @@ check(not N.plates.nameplate6 and G.bases.nameplate6.UnitFrame.alpha ~= 0, "only
 G.target(G.units.nameplate1)
 check(hyena.target and hyena.width == 190 and percent(hyena.side) == "88 %", "the target: bigger, with percent")
 local extras = N.extras
-check(extras:IsVisible() and extras.parent == hyena and extras.effects.on and extras.effects.unit == "target", "with our effects")
-check(extras.effects.groups[1].filter == "HARMFUL|PLAYER" and extras.effects.groups[1].buttons[1].mouse == false, "ours only, the mouse goes through")
+check(extras:IsVisible() and extras.parent == hyena and hyena.effects.on and hyena.effects.unit == "nameplate1" and hyena.effects.scale == 1, "with our effects")
+for unit, plate in pairs(N.plates) do
+	local row = plate.effects
+	if plate.friend then check(not (row and row.on), "none over a friend: " .. unit)
+	else check(row.on and row:IsShown() and row.unit == unit and (plate.target or row.scale == 0.75), "our effects over every enemy: " .. unit) end
+end
+check(hyena.effects.groups[1].filter == "HARMFUL|PLAYER" and hyena.effects.groups[1].buttons[1].mouse == false, "ours only, the mouse goes through")
 check(not extras.cast:IsShown(), "no cast yet")
 G.units.nameplate1.friend = true
 W.fireEvent("UNIT_FACTION", "nameplate1")
-check(hyena.friend and not extras.effects.on, "the target became a friend: no effects")
+check(hyena.friend and not hyena.effects.on, "the target became a friend: no effects")
 G.units.nameplate1.friend = nil
 W.fireEvent("UNIT_FACTION", "nameplate1")
-check(not hyena.friend and extras.effects.on, "and a foe again: they are back")
+check(not hyena.friend and hyena.effects.on, "and a foe again: they are back")
 G.combat = true
 G.casts.target = { name = "Blitzschlag", id = 1, locked = false }
 W.fireEvent("UNIT_SPELLCAST_START", "target")
@@ -116,10 +121,14 @@ check(not extras.cast:IsShown(), "without the old cast")
 db.effects, db.castbar = false, false
 G.casts.target = { name = "Feuer", id = 2, locked = false }
 K:RedrawNameplates()
-check(not extras.effects:IsShown() and not extras.cast:IsShown(), "both can be off")
+for _, plate in pairs(N.plates) do check(not (plate.effects and plate.effects:IsShown()), "no effects anywhere when off") end
+check(not extras.cast:IsShown(), "both can be off")
+db.effects = "target"
+K:RedrawNameplates()
+for _, plate in pairs(N.plates) do check(((plate.effects and plate.effects.on) or false) == ((plate.target and not plate.friend) or false), "only over the target") end
 db.effects, db.castbar = true, true
 G.target(G.units.nameplate3)
-check(extras.parent == friend and not extras.effects:IsShown() and not extras.cast:IsShown(), "nothing over a friend")
+check(extras.parent == friend and not (friend.effects and friend.effects:IsShown()) and not extras.cast:IsShown(), "nothing over a friend")
 
 -- Coming and going
 G.gone("nameplate3")

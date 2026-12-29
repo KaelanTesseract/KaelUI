@@ -4,7 +4,7 @@ local K = KaelUI
 local L, Style = K.L, K.Style
 local frames = UF.frames
 
-local DEFAULTS = { hideBlizzard = true, scale = 0.72, units = {
+local DEFAULTS = { hideBlizzard = true, scale = 0.72, questsReady = false, questsAll = false, units = {
 	player = { enabled = true, size = 1, text = "both", castbar = true },
 	target = { enabled = true, size = 1, text = "both", castbar = true, auras = true },
 	targettarget = { enabled = true, size = 1 },
