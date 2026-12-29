@@ -79,10 +79,10 @@ for _, line in ipairs({ 164, 165, 171, 182, 185, 186, 197, 202, 333, 356, 129, 3
 	check(step and step.ready and #step.from > 5, line .. " after " .. top .. " for the " .. s)
 end end end
 check(M.NextRank({ line = 171, rank = 300, most = 300 }) == nil, "nothing after the last")
-K:SetLanguage("deDE")
+G.language("deDE")
 ids, most = gear(393)
 check(most.missing[1].gear.from():find("Schwarzfelsspitze"), "the places follow the chosen language")
-K:SetLanguage("enUS")
+G.language("enUS")
 window.most:Click()
 check(not panel:IsShown() and #G.errors == 0, "folds in again " .. tostring(G.errors[1]))
 G.finish()

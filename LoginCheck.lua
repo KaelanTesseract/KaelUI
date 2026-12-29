@@ -46,6 +46,8 @@ events:SetScript("OnEvent", function(_, _, isLogin)
 	local chars = KaelUIDB.addons.chars
 	if not KaelUIDB.welcome and not (chars and chars[guid]) then unasked[guid] = true end -- (its first time with KaelUI: until it answered)
 	State.SeeCharacter()
+	if KaelUIDB.welcome then K.SeeNews() end -- (all of it is new to them)
 	if KaelUIDB.welcome or unasked[guid] then return K:AfterCombat(function() K:Welcome() end) end
+	K.Safe(K.TellNews)
 	if isLogin then K:AfterCombat(Check) end -- (not after a /reload: that is often how a change was made)
 end)

@@ -128,10 +128,10 @@ function M.CraftParts(ask)
 	local parts, by, favorites = {}, {}, { name = L["Favorites"], order = -1, entries = {} }
 	local function Fits(recipe)
 		if ask.make and recipe.count == 0 or ask.points and (recipe.hard == 3 or recipe.points == 0) or ask.slot and recipe.own.slot ~= ask.slot then return false end
-		if not ask.words or recipe.name:lower():find(ask.words, 1, true) then return true end
+		if not ask.words or K.Lower(recipe.name):find(ask.words, 1, true) then return true end
 		for _, need in ipairs(recipe.own.needs) do -- (also by what goes into it)
 			local name = C_Item.GetItemInfo(need.item)
-			if name and name:lower():find(ask.words, 1, true) then return true end
+			if name and K.Lower(name):find(ask.words, 1, true) then return true end
 		end
 		return false
 	end

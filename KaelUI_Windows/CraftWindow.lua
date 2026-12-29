@@ -644,7 +644,7 @@ local function CreateCrafts()
 	window.skill:SetPoint("RIGHT", window, "TOPRIGHT", -PAD, -81)
 	window.pane = M.Pane(window, function() Paint() end)
 	window.search = UI.Field(window, L["Search"], function(text)
-		ask.words = text ~= "" and text:lower() or nil
+		ask.words = text ~= "" and K.Lower(text) or nil
 		window.pane.To(0)
 		M.DrawCrafts()
 	end)

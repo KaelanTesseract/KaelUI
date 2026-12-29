@@ -172,11 +172,12 @@ local g = O.tabs.general.page
 g.message:Click()
 check(KaelUIDB.addons.quiet and g.message.state == "off", "the login message can be switched off")
 g.language:Click()
-O.menu.list.rows[2]:Click()
+O.menu.list.rows[3]:Click()
 check(KaelUIDB.language == "deDE", "the language")
+check(K.L["Small"] == "Small", "used only after the reload")
 g.size:Click()
 O.menu.list.rows[1]:Click()
-check(K:GetDB("UnitFrames").scale == 0.6 and g.size.text.text == "Klein", "the displays' size")
+check(K:GetDB("UnitFrames").scale == 0.6 and g.size.text.text == "Small", "the displays' size")
 g.move:Click()
 check(not O.window.shown and K:IsMoving(), "moving the parts")
 K:SetMoving(false)
@@ -231,14 +232,30 @@ O.Show("addons")
 check(not list.rows[2].cost.shown, "no cost column without the profiler")
 check((W.blockedMessages or 0) == 0 and #G.errors == 0, "nothing blocked, no errors (" .. table.concat(G.errors, "; ") .. ")")
 
--- Every text has its German.
-local german, lacking = K.locales.deDE, {}
+-- Every text has its words in every language, with the same codes in them. (python tools/texts.py missing: which are to be written)
+local used = {}
 for _, file in ipairs(H.allFiles()) do
 	local source = H.read(H.root .. "/" .. file):gsub("%-%-[^\n]*", ""):gsub('\\"', "\1")
 	for text in source:gmatch('L%["(.-)"%]') do
 		text = text:gsub("\1", '"')
-		if not german[text] then lacking[#lacking + 1] = text end
+		used[text] = true
 	end
 end
-check(#lacking == 0, "every text is translated (" .. table.concat(lacking, " | ") .. ")")
+local function Codes(text)
+	local list = {}
+	for code in text:gsub("%%%%", ""):gmatch("%%[%d%.%+%-]*%a") do list[#list + 1] = code end
+	if text:find("%%[HM]") then table.sort(list) end -- (a date: each its own order)
+	for code in text:gmatch("|[cTArta]%x*") do list[#list + 1] = code end
+	return table.concat(list, " ")
+end
+for _, own in ipairs(K.LANGUAGES) do
+	if own[2] ~= "enUS" then
+		local words, lacking, wrong = G.languages[own[2]] or {}, {}, {}
+		for text in pairs(used) do
+			if not words[text] then lacking[#lacking + 1] = text elseif Codes(text) ~= Codes(words[text]) then wrong[#wrong + 1] = text end
+		end
+		check(#lacking == 0, own[2] .. ": every text is translated (" .. #lacking .. ": " .. table.concat(lacking, " | "):sub(1, 400) .. ")")
+		check(#wrong == 0, own[2] .. ": the same codes (" .. table.concat(wrong, " | "):sub(1, 400) .. ")")
+	end
+end
 G.finish()

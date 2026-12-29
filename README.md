@@ -1,14 +1,14 @@
 # KaelUI
 
 A calm, light interface for World of Warcraft: Forever (Interface 16001), with ten designs, healing by click and a built-in addon manager.
-English and German.
+In eleven languages: English, German, French, Spanish (Spain and Latin America), Brazilian Portuguese, Italian, Russian, Korean and Chinese (simplified and traditional).
 
 ## What it does
 
 - **The basics:** player, target and pet with cast bars, action bars, chat, minimap, tooltips, buffs, nameplates, experience and reputation.
 - **Group and healing:** party and raid frames in three looks, a spell on each mouse button, what you can remove, who is attacked, who lacks your buff.
 - **Windows of our own:** bags, bank, mailbox, auction house, professions, quests and map, character, spellbook, collection, group finder and more, each in several looks.
-- **On the way:** an arrow that leads along the roads to your quest, corpse or dungeon; flights over the whole screen; library books; changing the layer.
+- **On the way:** an arrow that leads along the roads to your quest, corpse or dungeon; flights over the whole screen; library books; rares, with a 3D picture and the arrow; changing the layer.
 - **Fishing:** one key casts and reels in, a guide to what bites where, and fishing spots that guild and group can share.
 - **For shamans:** totem times and a totem radar.
 - **Damage, healing and threat** in one small window.

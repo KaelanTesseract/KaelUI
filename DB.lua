@@ -55,6 +55,7 @@ function K:LoadDB()
 	TableIn(db, "addons")
 	attached, used = {}, {}
 	K:ApplyLanguage()
+	K:DropLanguages()
 end
 
 -- Data that belongs to no profile, such as what was seen in the bank.

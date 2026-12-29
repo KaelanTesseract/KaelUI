@@ -1,6 +1,7 @@
--- What was caught where: for each map how many catches were seen, and how often each thing was among them.
+-- What was caught where: for each map how many catches were seen, and how often each thing was among them;
+-- and the places on each map where somebody caught something, as keys of Spots.lua.
 -- Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
--- Changed: only the fishing catches, added up over all builds. Written by tools/fish/make_catches.py.
+-- Changed: only the fishing catches, added up over all builds, places close together as one. Written by tools/fish/make_catches.py.
 local _, F = ...
 
 F.CATCHES = {
@@ -22,4 +23,25 @@ F.CATCHES = {
 	[1456] = { seen = 252, items = { [6289] = 160, [6308] = 50, [6291] = 40, [3385] = 2 } },
 	[2521] = { seen = 164, items = { [6291] = 92, [6289] = 66, [2455] = 2, [2962] = 1, [6292] = 1, [6294] = 1, [6519] = 1 } },
 	[2548] = { seen = 160, items = { [21153] = 50, [6362] = 44, [6358] = 20, [6359] = 18, [4603] = 13, [13422] = 6, [21150] = 3, [21151] = 2, [21228] = 2, [3820] = 1, [8365] = 1 } },
+}
+
+F.PLACES = {
+	[1411] = { 566673, 587751, 617191 },
+	[1412] = { 477048, 488068 },
+	[1413] = { 446680, 463836, 463867, 481879, 562992, 630161, 635001, 635142, 636021, 643219 },
+	[1421] = { 327486, 659104 },
+	[1424] = { 507216, 508180, 607905, 635035, 649045, 657521 },
+	[1429] = { 735488 },
+	[1434] = { 179304, 197342, 217399, 218472, 225749, 228789, 230417, 241894, 248442, 248750, 259990, 264949, 268472, 272692, 276043, 279673, 292517, 295547, 296571, 305593, 319680, 325130, 328640, 338665, 341711, 352709, 354452, 367700, 372475, 387706, 396617, 403528, 422589, 427627 },
+	[1435] = { 949388 },
+	[1439] = { 308717, 323767, 361809 },
+	[1442] = { 458056, 466881, 480880, 481914, 497873, 502914, 704233 },
+	[1443] = { 218953, 259015 },
+	[1444] = { 625149 },
+	[1445] = { 354689 },
+	[1446] = { 687918 },
+	[1454] = { 707988, 710048 },
+	[1456] = { 398020, 411026, 421010 },
+	[2521] = { 468957, 516217, 635385 },
+	[2548] = { 555037, 584918, 589954, 604029, 605983, 632013, 706046, 734474, 743085, 746462, 748129, 756410, 758077, 762123, 776113, 777488, 800341, 881267, 895319 },
 }

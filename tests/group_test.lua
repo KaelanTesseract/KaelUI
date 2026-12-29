@@ -14,7 +14,7 @@ G.tick()
 check(#G.errors == 0, "it starts: " .. tostring(G.errors[1]))
 local db = K:GetDB("Group")
 local party, raid = GR.holders.party, GR.holders.raid
-check(#G.headers == 9 and not party:IsShown() and not raid:IsShown(), "nine headers, nothing to see alone")
+check(#G.headers == 11 and not party:IsShown() and not raid:IsShown(), "nine headers, nothing to see alone")
 check(PartyFrame.parent ~= UIParent and CompactRaidFrameContainer.parent ~= UIParent, "Blizzard's are away")
 local function cells(header) local t = {} local n = 1 while header:GetAttribute("child" .. n) do local b = header:GetAttribute("child" .. n) if b:IsShown() then t[#t + 1] = b.kaelCell end n = n + 1 end return t end
 local function seen(v) return H.reveal(v) end
@@ -31,6 +31,78 @@ check(seen(brogar.value.textColor[1]) == (K.Style.Color("bad")) and seen(me.valu
 check(brogar.threat:IsShown() and not mira.threat:IsShown(), "who is attacked")
 check(seen(mira.body.alpha) == 0.4 and seen(brogar.body.alpha) == 1 and me.body.alpha == 1, "pale when too far")
 check(tarok.value.text == K.L["Dead"] and tarok.health.value == 0 and lis.value.text == K.L["Offline"], "dead and offline")
+do -- the spirit let go, and summons
+	local L, dead, alive = K.L, tarok.unit, brogar.unit
+	local function told(unit, key, value, event)
+		G.units[unit][key] = value
+		W.fireEvent(event, unit)
+		G.tick()
+	end
+	told(dead, "ghost", true, "UNIT_FLAGS")
+	check(tarok.value.text == L["Ghost"] and tarok.value.textColor[1] == (K.Style.Color("air")), "has let the spirit go")
+	G.units[dead].raised = true
+	W.fireEvent("INCOMING_RESURRECT_CHANGED", dead) G.tick()
+	check(tarok.value.text == L["Rez"], "a ghost can be brought back too")
+	G.units[dead].raised = nil
+	W.fireEvent("INCOMING_RESURRECT_CHANGED", dead) G.tick()
+	told(dead, "ghost", nil, "UNIT_FLAGS")
+	check(tarok.value.text == L["Dead"], "still in the body")
+	told(alive, "summon", 1, "INCOMING_SUMMON_CHANGED")
+	check(brogar.value.text == L["Summoning"] and brogar.summon:IsShown() and not mira.summon:IsShown(), "is being summoned")
+	G.enterCombat() G.tick()
+	check(brogar.summon:IsShown() and brogar.value.text ~= L["Summoning"], "in a fight only the sign")
+	G.leaveCombat() G.tick()
+	told(alive, "summon", 2, "INCOMING_SUMMON_CHANGED")
+	check(brogar.value.text == L["Summoned"], "has said yes")
+	told(alive, "summon", 3, "INCOMING_SUMMON_CHANGED")
+	check(brogar.value.text == L["Declined"], "has said no")
+	told(alive, "summon", nil, "INCOMING_SUMMON_CHANGED")
+	check(not brogar.summon:IsShown() and brogar.value.text ~= L["Declined"], "over")
+	told(dead, "summon", 1, "INCOMING_SUMMON_CHANGED")
+	check(tarok.value.text == L["Dead"] and tarok.summon:IsShown(), "dead stays dead, with the sign")
+	told(dead, "summon", nil, "INCOMING_SUMMON_CHANGED")
+end
+do -- eating and drinking
+	local L, was, unit = K.L, C_Spell and C_Spell.GetSpellName, brogar.unit
+	C_Spell = C_Spell or {}
+	C_Spell.GetSpellName = function(id) return ({ [430] = "Drink", [433] = "Food", [167152] = "Refreshment" })[id] end
+	C_Spell.GetSpellTexture = function(id) return id end
+	local function buffs(list)
+		G.units[unit].buffs = list
+		W.fireEvent("UNIT_AURA", unit, {})
+		G.tick()
+	end
+	buffs({ Drink = true })
+	check(brogar.value.text == L["Drinking"] and not brogar.meal:IsShown() and mira.value.text ~= L["Drinking"], "drinks: the word, no picture")
+	buffs({ Food = true })
+	check(brogar.value.text == L["Eating"], "eats")
+	buffs({ Food = true, Drink = true })
+	check(brogar.value.text == L["Eating, drinking"], "both")
+	buffs({ Refreshment = true })
+	check(brogar.value.text == L["Eating, drinking"], "both in one")
+	G.units[unit].summon = 1
+	W.fireEvent("INCOMING_SUMMON_CHANGED", unit) G.tick()
+	check(brogar.value.text == L["Summoning"], "a summon comes first")
+	G.units[unit].summon = nil
+	W.fireEvent("INCOMING_SUMMON_CHANGED", unit) G.tick()
+	check(brogar.value.text == L["Eating, drinking"], "and then the meal again")
+	G.enterCombat() G.tick()
+	check(brogar.value.text ~= L["Eating, drinking"], "not in a fight")
+	G.leaveCombat() G.tick()
+	check(brogar.value.text == L["Eating, drinking"], "afterwards again")
+	G.hidden = true
+	buffs({ Food = true })
+	check(brogar.value.text ~= L["Eating"] and #G.errors == 0, "where buffs are secret: nothing, and no error")
+	G.hidden = nil
+	local look = brogar.look
+	brogar.look = "bars"
+	buffs({ Drink = true })
+	check(brogar.meal:IsShown() and brogar.meal.texture == 430 and brogar.value.text ~= L["Drinking"], "in a narrow look the picture, no word")
+	buffs(nil)
+	check(not brogar.meal:IsShown(), "has got up")
+	brogar.look = look
+	C_Spell.GetSpellName = was
+end
 do -- being brought back
 	local name = C_Spell and C_Spell.GetSpellName
 	C_Spell = C_Spell or {}
@@ -296,6 +368,98 @@ check(K:GroupExample() == nil and party:IsShown(), "a fight ends the example")
 db.on = false
 K:RedrawGroup()
 check(not party:IsShown() and not raid:IsShown(), "off")
+-- The pets of hunters and warlocks.
+db.on, db.solo, db.party, db.raid, db.partyWay = true, false, "tiles", "tiles", "auto"
+do
+	local pets, raidPets = GR.holders.partypet, GR.holders.raidpet
+	local crew = { { "Kael", "DRUID", role = "HEALER", mana = 150 }, { "Tarok", "HUNTER", pet = { name = "Humar", class = "WARRIOR", health = 40 } }, { "Selma", "WARLOCK", pet = { name = "Zhaphyr", class = "PALADIN", health = 90 } },
+		{ "Ruk", "SHAMAN", pet = { name = "Wolf", class = "WARRIOR", health = 90 } }, { "Mira", "PRIEST", role = "HEALER", mana = 60 } }
+	G.join(crew)
+	K:RedrawGroup() G.tick()
+	check(party:IsShown() and not pets:IsShown(), "no pets unless wanted")
+	db.partyPets = "both"
+	K:RedrawGroup() G.tick()
+	local list = cells(G.headers[10])
+	check(pets:IsShown() and #list == 2 and seen(list[1].name.text) == "Humar" and seen(list[2].name.text) == "Zhaphyr", "the hunter's and the warlock's, not the shaman's")
+	check(list[1].class == "HUNTER" and list[2].class == "WARLOCK", "in their masters' colours")
+	check(seen(list[1].health.value) == 40 and not list[1].mana:IsShown() and list[1].holder.height < 66, "with their health, smaller")
+	check(list[1].holder:GetAttribute("useOnKeyDown") == false, "buttons like the others")
+	local a, b = K:PlaceOf("party"), K:PlaceOf("partypet")
+	check(b[3] == a[3] and b[4] < a[4] - 40, "below the party")
+	K:NudgePosition("party", 10, 0)
+	check(K:PlaceOf("partypet")[3] == b[3] + 10, "and goes with it")
+	db.partyWay = "column"
+	K:RedrawGroup() G.tick()
+	check(K:PlaceOf("partypet")[4] == K:PlaceOf("party")[4] and K:PlaceOf("partypet")[3] < K:PlaceOf("party")[3], "beside a party that goes downwards")
+	K:NudgePosition("partypet", 0, 5)
+	local own = K:PlaceOf("partypet")[4]
+	K:NudgePosition("party", 0, 50)
+	check(K:PlaceOf("partypet")[4] == own, "moved by itself it stays")
+	db.partyWay = "auto"
+	crew[2].pet.name = "Echo"
+	W.fireEvent("UNIT_PET", "party1") G.tick()
+	check(seen(list[1].name.text) == "Echo", "another pet of the same hunter")
+	db.partyPets = "warlock"
+	K:RedrawGroup() G.tick()
+	check(#cells(G.headers[10]) == 1 and seen(cells(G.headers[10])[1].name.text) == "Zhaphyr", "only warlocks")
+	db.raidPets = "hunter"
+	for i, m in ipairs(crew) do m.group = i < 4 and 1 or 2 end
+	G.join(crew, true)
+	K:RedrawGroup() G.tick()
+	check(raidPets:IsShown() and not pets:IsShown() and #cells(G.headers[11]) == 1 and cells(G.headers[11])[1].unit == "raidpet2", "in the raid its own choice")
+
+	-- The healers' mana.
+	local window, rows = GR.healerWindow, GR.healerRows
+	local function count() local n = 0 for _, row in ipairs(rows) do if row:IsShown() then n = n + 1 end end return n end
+	check(not window:IsShown(), "no window unless wanted")
+	db.healers = "raid"
+	K:RedrawGroup() G.tick()
+	check(window:IsShown() and count() == 2 and seen(rows[1].name.text) == "Kael" and seen(rows[2].name.text) == "Mira", "both healers")
+	check(seen(rows[2].bar.value) == 60 and rows[2].value:IsShown(), "with their mana")
+	crew[5].mana = 20
+	W.fireEvent("UNIT_POWER_UPDATE", "raid5", "MANA")
+	check(seen(rows[2].bar.value) == 20, "which goes down")
+	crew[5].dead, crew[5].health = true, 0
+	W.fireEvent("UNIT_FLAGS", "raid5")
+	check(rows[2].value.text == K.L["Dead"], "dead")
+	crew[5].dead, crew[5].health = nil, 100
+	W.fireEvent("UNIT_FLAGS", "raid5")
+	check(rows[2].value.text ~= K.L["Dead"], "alive again")
+	db.healersMe = false
+	K:RedrawGroup() G.tick()
+	check(count() == 1 and seen(rows[1].name.text) == "Mira", "without oneself")
+	db.healersMe, db.healersWho = true, "class"
+	K:RedrawGroup() G.tick()
+	check(count() == 3, "all classes that heal")
+	db.healersWho = "role"
+	crew[1].role, crew[5].role = nil, nil
+	G.join(crew, true) G.tick()
+	check(count() == 3, "nobody has taken the role: likewise")
+	G.join(crew) G.tick()
+	check(not window:IsShown(), "in a party only if wanted")
+	db.healers = "both"
+	K:RedrawGroup() G.tick()
+	check(window:IsShown(), "wanted")
+	G.enterCombat()
+	G.join({ crew[1], crew[2] }) G.tick()
+	check(count() == 1 and #G.errors == 0 and (W.blockedMessages or 0) == 0, "somebody leaves in a fight: " .. tostring(G.errors[1]))
+	db.partyPets = "both"
+	K:NudgePosition("healers", 5, 0)
+	check((W.blockedMessages or 0) == 0, "the healers' window can be moved in a fight, the pets stay untouched")
+	G.leaveCombat()
+	G.join({}) G.tick()
+	check(not window:IsShown(), "alone: nothing")
+	db.raidPets = "both"
+	K:ShowGroupExample("raid") G.tick()
+	local seenPets = 0
+	for _, cell in ipairs(GR.cells) do if cell.pet and cell.holder.parent.cells and cell.holder.parent:IsShown() then seenPets = seenPets + 1 end end
+	check(count() == 4 and seenPets == 7, "both in the example")
+	K:ShowGroupExample(nil) G.tick()
+	check(not window:IsShown(), "and gone with it")
+	db.partyPets, db.raidPets, db.healers = "off", "off", "off"
+end
+db.on = false
+K:RedrawGroup() G.tick()
 local O = {}
 H.loadModule("KaelUI_Options", O)
 O.window:Show()
@@ -306,6 +470,11 @@ for _, look in ipairs({ "tiles", "lines", "bars" }) do
 	O.tabs.group.page.examples[1]:Click()
 	O.tabs.group.page.examples[1]:Click()
 end
+O.Show("crew")
+check(#O.tabs.crew.page.drops == 6, "the page for healers and pets")
+O.tabs.crew.page.drops[1]:Click()
+O.menu.list.rows[2]:Click()
+check(db.healers == "raid", "switched on there")
 O.Show("clicks")
 local page = O.tabs.clicks.page
 check(#page.drops == 12 and page.drops[1].text.text:find("(3)", 1, true) and page.drops[2].text.text:find("Healing Touch"), "the page for clicks")

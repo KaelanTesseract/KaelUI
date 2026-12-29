@@ -64,6 +64,19 @@ check(has(N.plates.nameplate2.name.textColor, "neutral"), "neutral: a yellow nam
 G.plate("nameplate3", { health = 5, max = 5, name = "Tessik", level = 60, reaction = 5, friend = true })
 local friend = N.plates.nameplate3
 check(not friend.bar:IsShown() and not friend.side:IsShown() and has(friend.name.textColor, "rep"), "a friend: only the name")
+K:GetDB("Nameplates").friendColor = "white"
+G.plate("nameplate9", { health = 5, max = 5, name = "Zara", player = true, class = "DRUID", level = 60, reaction = 5, friend = true })
+local function named(r, g, b) K:RedrawNameplates() local c = N.plates.nameplate9.name.textColor return math.abs(c[1] - r) + math.abs(c[2] - g) + math.abs(c[3] - b) < 0.01 end
+check(named(1, 1, 1), "friendly players: white")
+K:GetDB("Nameplates").friendColor = "own"
+K:GetDB("Nameplates").friendOwn = "FF0080"
+check(named(1, 0, 128 / 255), "or a colour of one's own")
+K:GetDB("Nameplates").friendColor = "green"
+K:RedrawNameplates()
+check(has(N.plates.nameplate9.name.textColor, "rep"), "or green")
+K:GetDB("Nameplates").friendColor = "class"
+check(named(RAID_CLASS_COLORS.DRUID.r, RAID_CLASS_COLORS.DRUID.g, RAID_CLASS_COLORS.DRUID.b), "or by class")
+W.fireEvent("NAME_PLATE_UNIT_REMOVED", "nameplate9")
 G.plate("nameplate4", { health = 5, max = 5, name = "Mirea", player = true, class = "DRUID", level = 60 })
 check(N.plates.nameplate4.name.textColor[2] == 0.49, "a player: the class's colour")
 G.plate("nameplate5", { health = 5, max = 5, name = "Boss", level = -1, rank = "worldboss", reaction = 2, mark = 8 })

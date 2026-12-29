@@ -148,7 +148,7 @@ function B.CreateOther()
 	window.foot = 26
 	window:SetFrameLevel(20) -- (over the bank, at the banker)
 	window.search = UI.Field(window, L["Search"], function(text)
-		words = strtrim(text):lower()
+		words = K.Lower(strtrim(text))
 		if window:IsShown() then B.DrawOther() end
 	end)
 	window.search:SetHeight(26)

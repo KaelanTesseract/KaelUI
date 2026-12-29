@@ -52,11 +52,11 @@ end
 
 -- ---- rows --------------------------------------------------------------------------------------------------------------
 local function Matches(addon, wanted)
-	return (State.Plain(addon.title) .. " " .. addon.name):lower():find(wanted, 1, true) ~= nil
+	return K.Lower(State.Plain(addon.title) .. " " .. addon.name):find(wanted, 1, true) ~= nil
 end
 
 local function Rebuild()
-	local wanted = strtrim(search:GetText()):lower()
+	local wanted = K.Lower(strtrim(search:GetText()))
 	local groups = State.Groups(addons, IsOn)
 	if bySpeed then
 		local sums = {}

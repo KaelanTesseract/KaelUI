@@ -40,7 +40,7 @@ end
 
 function M.Matches(letter)
 	if M.filter == "auction" and not letter.auction or M.filter == "player" and not letter.player then return false end
-	return not M.search or (letter.sender .. "\n" .. letter.subject):lower():find(M.search, 1, true) ~= nil
+	return not M.search or K.Lower(letter.sender .. "\n" .. letter.subject):find(M.search, 1, true) ~= nil
 end
 
 function M.Letters()

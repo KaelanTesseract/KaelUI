@@ -184,6 +184,7 @@ save("map_pet", 64, 64, lambda d: [d.ellipse(box(*b), fill=255) for b in ((19, 3
 save("map_toy", 64, 64, lambda d: [lines(d, (32, 7, 32, 18), width=6), d.rounded_rectangle(box(7, 19, 57, 31), 6 * S, fill=255), d.polygon(box(12, 35, 52, 35, 34, 58, 30, 58), fill=255)])
 save("map_book", 64, 64, lambda d: [lines(d, (32, 17, 32, 53), width=5), lines(d, (32, 17, 22, 12), (22, 12, 7, 12), (7, 12, 7, 47), (7, 47, 22, 47), (22, 47, 32, 53), (32, 17, 42, 12), (42, 12, 57, 12), (57, 12, 57, 47), (57, 47, 42, 47), (42, 47, 32, 53), width=5)])
 save("map_fish", 64, 64, lambda d: [d.ellipse(box(31, 5, 45, 19), outline=255, width=int(5 * S)), lines(d, (38, 18, 38, 42), width=6), d.arc(box(12, 28, 41, 57), 0, 180, fill=255, width=int(6 * S)), lines(d, (15, 42, 15, 32), width=6), lines(d, (15, 31, 25, 39), width=5)])
+save("map_rare", 64, 64, lambda d: [d.polygon(box(32, 5, 40, 24, 59, 32, 40, 40, 32, 59, 24, 40, 5, 32, 24, 24), fill=255)])
 save("map_layer", 64, 64, lambda d: [d.polygon(box(32, 7, 58, 21, 32, 35, 6, 21), fill=255), lines(d, (7, 32, 32, 45), (32, 45, 57, 32), (7, 43, 32, 56), (32, 56, 57, 43), width=5)])
 save("map_mount", 64, 64, lambda d: [d.arc(box(11, 8, 53, 50), 128, 412, fill=255, width=int(6 * S)), lines(d, (18, 44, 12, 56), (46, 44, 52, 56), width=6)])
 save("map_friends", 64, 64, characters)

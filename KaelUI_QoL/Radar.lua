@@ -60,19 +60,33 @@ local function Facing()
 end
 
 -- "... party members within 20 yards ...", "... Gruppenmitglieder im Umkreis von 20 Metern ...": the reach, and whether it is for one's own.
+-- (in all the game's languages)
+local REACHES = { "(%d+)%s+yard", "(%d+)%s+meter", "(%d+)%s+m\195\168tre", "(%d+)%s+metr", "(%d+)%s*미터", "(%d+)%s*码", "(%d+)%s*碼", "(%d+)%s*м%f[^\128-\255]", "(%d+)%s*m%f[^%w\128-\255]" }
+local MINUTES = { "(%d+)%s+min", "(%d+)%s*мин", "(%d+)%s*분", "(%d+)%s*分" }
+local SECONDS = { "(%d+)%s+se[ckg]", "(%d+)%s*сек", "(%d+)%s*초", "(%d+)%s*秒", "(%d+)%s*s%f[^%w\128-\255]" }
+local OWN = { "party", "group", "raid", "friend", "all[iy]", "gruppe", "verb\195\188ndet", "freundlich", "grupo", "grupp", "aliad", "alleat", "групп", "рейд", "союзн",
+	"파티", "공격대", "아군", "小队", "小隊", "团队", "團隊", "友方", "盟友" }
+local function Find(text, patterns)
+	for _, pattern in ipairs(patterns) do
+		local found = text:match(pattern)
+		if found then return tonumber(found) end
+	end
+	return nil
+end
 local function ReadText(id)
 	local text = C_Spell.GetSpellDescription(id)
 	if issecretvalue(text) or not text then return end
-	text = text:gsub("\194\160", " "):gsub("|4", ""):lower()
-	local reach = tonumber(text:match("(%d+)%s+yard") or text:match("(%d+)%s+meter"))
+	text = K.Lower((text:gsub("\194\160", " "):gsub("|4", "")))
+	local reach = Find(text, REACHES)
 	if not reach then return end
-	local minutes, seconds = text:match("(%d+)%s+min"), text:match("(%d+)%s+se[ck]")
-	local lasts = minutes and minutes * 60 or tonumber(seconds)
-	for _, own in ipairs({ "party", "group", "raid", "friend", "all[iy]", "gruppe", "verb\195\188ndet", "freundlich" }) do
+	local minutes, seconds = Find(text, MINUTES), Find(text, SECONDS)
+	local lasts = minutes and minutes * 60 or seconds
+	for _, own in ipairs(OWN) do
 		if text:find(own) then return reach, true, lasts end
 	end
 	return reach, false, lasts
 end
+Q.radar.ReadText = ReadText
 
 -- Totems set close together share an area: the smallest reach of those that help (an attacking totem need not reach anyone).
 local function Group(all)

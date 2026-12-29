@@ -88,7 +88,7 @@ end
 
 local function Mark()
 	local point = C_Map.HasUserWaypoint() and C_Map.GetUserWaypoint()
-	local spot = point and Spot(point.uiMapID, point.position:GetXY())
+	local spot = point and Spot(point.uiMapID, point.position.x, point.position.y) -- (this position comes from the game without GetXY)
 	if not spot then return end
 	spot.key, spot.name = ("mark %d %d"):format(spot.n, spot.w), K.L["Your mark"]
 	return spot

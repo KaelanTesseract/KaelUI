@@ -184,7 +184,7 @@ end
 -- The boss itself: behind the words, or beside those of the card. high: how far down the words reach.
 local function Body(kill, high)
 	local body = stage.body
-	local caught = kill.id and kill.id == took
+	local caught = not kill.display and kill.id and kill.id == took
 	if not DB().model or not (caught or kill.creature or kill.display) then return end
 	now.reach, now.display = high, kill.display
 	body:ClearAllPoints()
@@ -200,7 +200,7 @@ local function Body(kill, high)
 	if caught then return end
 	took = nil
 	stage.actor:ClearModel()
-	if kill.creature then
+	if kill.creature and not kill.display then
 		stage.finder:ClearModel()
 		stage.finder:SetCreature(kill.creature)
 	end
@@ -237,7 +237,7 @@ local function Fit()
 	now.there = now.t
 end
 
--- In raids the game never tells who the boss is, but a model may take its look from the living one. So that is done during the fight,
+-- For a boss that is not in our list (BossLooks.lua): the game never tells who it is, but a model may take its look from the living one. So that is done during the fight,
 -- from the boss's own unit or from whoever aims at it.
 local function Told(value) return not issecretvalue(value) and value end
 local function IsBoss(unit)
@@ -271,7 +271,7 @@ local function Take(id)
 end
 -- Looks for it once a second, for as long as the fight lasts.
 local function Hunt(id)
-	if not DB().on or not DB().model or not begun[id] then return end
+	if not DB().on or not DB().model or not begun[id] or Q.BOSS_LOOKS[id] then return end
 	if took ~= id then
 		Take(id)
 	elseif stage:IsShown() then
@@ -432,8 +432,9 @@ local function Won(id, name, difficulty)
 	difficulty = difficulty or select(3, GetInstanceInfo())
 	local key = id .. "-" .. (difficulty or 0)
 	local best, tries = Records()
-	if DB().on and DB().model and took ~= id then Take(id) end
-	local kill = { id = id, creature = DB().model and Likeness(id, name) or nil, name = name, raid = raid, tries = tries[key] }
+	local display = Q.BOSS_LOOKS[id]
+	if DB().on and DB().model and not display and took ~= id then Take(id) end
+	local kill = { id = id, display = display, creature = DB().model and not display and Likeness(id, name) or nil, name = name, raid = raid, tries = tries[key] }
 	if begun[id] then
 		kill.time = GetTime() - begun[id]
 		kill.record = not best[key] or kill.time < best[key]

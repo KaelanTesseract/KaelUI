@@ -65,13 +65,23 @@ UIParent = W.CreateFrame("Frame", "UIParent")
 UIParent:SetSize(1365.33, 768)
 UIParent.center = { 682.67, 384 }
 
-function G.load() H.loadAddon({}) return KaelUI end
+function G.load()
+	H.loadAddon({})
+	G.languages = KaelUI.locales
+	return KaelUI
+end
+-- As after a /reload with another language (the addon keeps the words of one only).
+function G.language(language)
+	KaelUI.locales = G.languages
+	KaelUI:SetLanguage(language)
+end
 -- The saved table arrives after the files have run, then the player logs in. first: with the questions of the first start.
 function G.start(saved, first)
 	KaelUIDB = saved
 	W.fireEvent("ADDON_LOADED", "KaelUI")
 	if not first then -- (nobody new, unless the test is about that: the first questions would open)
 		if not saved then KaelUIDB.welcome = nil end
+		if KaelUIDB and not KaelUIDB.news then KaelUIDB.news = { seen = "999", hint = true } end -- (what is new was told already)
 		KaelUIDB.addons.chars = KaelUIDB.addons.chars or {}
 		KaelUIDB.addons.chars[G.guid] = KaelUIDB.addons.chars[G.guid] or { name = "Kael" }
 	end

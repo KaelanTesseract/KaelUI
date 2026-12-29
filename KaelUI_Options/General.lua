@@ -31,8 +31,10 @@ O.AddTab("general", L["General"], function(page)
 
 	Label(L["Language (after /reload)"], -156)
 	page.language = O.Dropdown(page, function()
-		return { { text = L["The game's"], value = false }, { text = "Deutsch", value = "deDE" }, { text = "English", value = "enUS" } }
-	end, function() return KaelUIDB.language or false end, function(value) K:SetLanguage(value or nil) end)
+		local list = {}
+		for i, own in ipairs(K:Languages()) do list[i] = { text = own[1], value = own[2] } end
+		return list
+	end, function() return KaelUIDB.language or false end, function(value) KaelUIDB.language = value or nil end) -- (not applied now: half of the words would stay)
 	page.language:SetWidth(150)
 	page.language:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -150)
 
@@ -52,6 +54,14 @@ O.AddTab("general", L["General"], function(page)
 	page.move:SetWidth(O.INNER)
 	O.Mark(page, L["Move the interface's parts"], quests.y - 6)
 	page.move:SetPoint("TOPLEFT", page, "TOPLEFT", 0, quests.y - 6)
+
+	page.help = UI.Button(page, L["Help and what's new"], function()
+		O.window:Hide()
+		O.ShowHelp()
+	end)
+	page.help:SetWidth(O.INNER)
+	O.Mark(page, L["Help and what's new"], quests.y - 50)
+	page.help:SetPoint("TOPLEFT", page.move, "BOTTOMLEFT", 0, -8)
 
 	function page.Refresh()
 		page.message.Set(KaelUIDB.addons.quiet and "off" or "on")

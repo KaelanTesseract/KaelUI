@@ -6,9 +6,9 @@ local L, UI, Style = K.L, K.UI, K.Style
 
 -- width and height for a party and a raid; row: the party stands side by side
 GR.LOOKS = {
-	tiles = { party = { 104, 66 }, raid = { 88, 50 }, gap = 4, row = true },
-	lines = { party = { 190, 28 }, raid = { 118, 26 }, gap = 10 },
-	bars = { party = { 220, 36 }, raid = { 134, 26 }, gap = 5 },
+	tiles = { party = { 104, 66 }, raid = { 88, 50 }, partypet = { 104, 38 }, raidpet = { 88, 36 }, gap = 4, row = true },
+	lines = { party = { 190, 28 }, raid = { 118, 26 }, partypet = { 118, 26 }, raidpet = { 118, 26 }, gap = 10 },
+	bars = { party = { 220, 36 }, raid = { 134, 26 }, partypet = { 134, 26 }, raidpet = { 134, 26 }, gap = 5 },
 }
 GR.COLUMN = 8 -- (between a raid's groups)
 GR.BELOW = 14 -- (between groups one below the other)
@@ -80,6 +80,13 @@ function GR.NewCell(holder)
 	cell.rez:SetAtlas("RaidFrame-Icon-Rez")
 	cell.rez:SetSize(16, 16)
 	cell.rez:Hide()
+	cell.summon = front:CreateTexture(nil, "OVERLAY")
+	cell.summon:SetSize(16, 16)
+	cell.summon:Hide()
+	cell.meal = front:CreateTexture(nil, "OVERLAY")
+	cell.meal:SetSize(14, 14)
+	cell.meal:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	cell.meal:Hide()
 	cell.target = GR.Ring(front, 1, "OVERLAY")
 	for _, line in ipairs(cell.target) do line:SetColorTexture(Style.Color("ink")) end
 	GR.cells[#GR.cells + 1] = cell
@@ -141,8 +148,45 @@ function GR.ShowRez(cell, state)
 	cell.value:SetTextColor(Style.Color(state == "coming" and "cast" or "rep"))
 end
 
+-- Somebody who is being summoned: "pending", "accepted" or "declined"; anything else: no sign. quiet: the sign without the word.
+local SUMMONS = { pending = { "RaidFrame-Icon-SummonPending", "Summoning" }, accepted = { "RaidFrame-Icon-SummonAccepted", "Summoned" },
+	declined = { "RaidFrame-Icon-SummonDeclined", "Declined" } } -- (L["Summoning"], L["Summoned"], L["Declined"])
+local function Aside(cell, sign)
+	if cell.look == "tiles" then
+		Put(sign, "TOPLEFT", cell.front, "TOPLEFT", 3, -3)
+	else
+		Put(sign, "RIGHT", cell.front, "RIGHT", -52, cell.look == "lines" and 3 or 0)
+	end
+end
+function GR.ShowSummon(cell, state, quiet)
+	local own = SUMMONS[state]
+	if own and cell.look ~= "tiles" and cell.rez:IsShown() then own = nil end -- (no room for both)
+	cell.summon:SetShown(own ~= nil)
+	if not own then return end
+	cell.summon:SetAtlas(own[1])
+	Aside(cell, cell.summon)
+	if quiet or cell.look ~= "tiles" then return end -- (in the narrow looks the word would cover the name)
+	cell.value:SetText(L[own[2]])
+	cell.value:SetTextColor(Style.Color("ink"))
+end
+
+-- Somebody who sits down to "eat", "drink" or "both"; anything else, or with one of the other signs: none.
+local EAT, DRINK = 433, 430 -- (the spells whose pictures are shown)
+local MEALS = { eat = { EAT, "Eating" }, drink = { DRINK, "Drinking" }, both = { DRINK, "Eating, drinking" } } -- (L["Eating"], L["Drinking"], L["Eating, drinking"])
+function GR.ShowMeal(cell, state)
+	local own = not cell.summon:IsShown() and not cell.rez:IsShown() and MEALS[state] or nil
+	cell.meal:SetShown(own ~= nil and cell.look ~= "tiles") -- (a tile has room for the word, the narrow looks only for the picture)
+	if not own then return end
+	if cell.look ~= "tiles" then
+		cell.meal:SetTexture(C_Spell.GetSpellTexture(own[1]))
+		return Aside(cell, cell.meal)
+	end
+	cell.value:SetText(L[own[2]])
+	cell.value:SetTextColor(Style.Color("ink"))
+end
+
 -- Whose mana is shown: "off", "healer" or "all" (of those who have any).
-function GR.ManaWanted(cell) return K:GetDB("Group")[cell.kind .. "Mana"] or "off" end
+function GR.ManaWanted(cell) return not cell.pet and K:GetDB("Group")[cell.kind .. "Mana"] or "off" end
 -- How far a tile's lower corners move up for it. The same for all, with mana or not: in combat nothing has to move.
 function GR.Lift(cell) return cell.look == "tiles" and GR.ManaWanted(cell) ~= "off" and MANA + 1 or 0 end
 
@@ -201,7 +245,7 @@ end
 -- Puts on a look. (Not the button's size: that's the game's in combat.)
 function GR.Dress(cell, look)
 	cell.look = look
-	local small = cell.kind == "raid"
+	local small = cell.pet or cell.kind == "raid"
 	Style.ApplyFont(cell.name, "note")
 	Style.ApplyFont(cell.value, "note", small and 0.93 or 1)
 	dress[look](cell)
@@ -216,11 +260,11 @@ function GR.Dress(cell, look)
 	if up then
 		cell.heal:SetPoint("BOTTOMLEFT", fill, "TOPLEFT", 0, 0)
 		cell.heal:SetPoint("BOTTOMRIGHT", fill, "TOPRIGHT", 0, 0)
-		cell.heal:SetHeight(GR.LOOKS[look][cell.kind][2])
+		cell.heal:SetHeight(GR.LOOKS[look][cell.pet and cell.kind .. "pet" or cell.kind][2])
 	else
 		cell.heal:SetPoint("TOPLEFT", fill, "TOPRIGHT", 0, 0)
 		cell.heal:SetPoint("BOTTOMLEFT", fill, "BOTTOMRIGHT", 0, 0)
-		cell.heal:SetWidth(GR.LOOKS[look][cell.kind][1])
+		cell.heal:SetWidth(GR.LOOKS[look][cell.pet and cell.kind .. "pet" or cell.kind][1])
 	end
 	local r, g, b = Style.Color("rep")
 	cell.heal:SetStatusBarColor(r, g, b, 0.65)

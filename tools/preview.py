@@ -1,7 +1,10 @@
 """Draws tools/preview.lua's output: python tools/preview.py <list> <background> <picture>"""
+import os
 import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
+# (stand-ins for the game's own letters: KAELUI_LOCALE as for preview.lua)
+SCRIPT = {"ruRU": "arial.ttf", "koKR": "malgun.ttf", "zhCN": "msyh.ttc", "zhTW": "msjh.ttc"}.get(os.environ.get("KAELUI_LOCALE"))
 FACES = {"x": "BarlowCondensed-ExtraLight.ttf", "l": "BarlowCondensed-Light.ttf", "r": "BarlowCondensed-Regular.ttf"}
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -168,7 +171,7 @@ for line in open(src, encoding="utf8"):
         im.paste(rgb, (l, t), m.point(lambda v: int(v * a)))
     else:
         size = int("".join(c for c in what if c.isdigit()))
-        f, d = ImageFont.truetype(str(ROOT / "media/fonts" / next((n for k, n in FACES.items() if k in what), "BarlowCondensed-Medium.ttf")) if "f" not in what else str(Path(background).parent.parent / "noble/f615960.ttf"), size), ImageDraw.Draw(im)
+        f, d = ImageFont.truetype(SCRIPT or str(ROOT / "media/fonts" / next((n for k, n in FACES.items() if k in what), "BarlowCondensed-Medium.ttf")) if "f" not in what else str(Path(background).parent.parent / "noble/f615960.ttf"), size), ImageDraw.Draw(im)
         out = [""]
         for word in text.split(" "):
             if word == "\v": # (a line break)

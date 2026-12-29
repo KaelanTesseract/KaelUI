@@ -4,10 +4,11 @@ local K = KaelUI
 local L, Style = K.L, K.Style
 
 local PEOPLE = { { "Brogar", "WARRIOR", 46, 22, "tank threat magic target" }, { "Mira", "PRIEST", 88, 0, "heal healer" }, { "Kael", "DRUID", 100, 0, "" }, { "Tarok", "HUNTER", 71, 0, "poison" },
-	{ "Lisbet", "MAGE", 100, 0, "far" }, { "Aldo", "PALADIN", 93, 0, "" }, { "Fenja", "ROGUE", 64, 14, "" }, { "Ruk", "SHAMAN", 100, 0, "" }, { "Selma", "WARLOCK", 35, 0, "magic" },
-	{ "Odo", "WARRIOR", 82, 0, "tank threat" }, { "Nell", "PRIEST", 100, 0, "" }, { "Varg", "HUNTER", 0, 0, "coming" }, { "Imra", "MAGE", 77, 0, "heal " }, { "Jorn", "WARRIOR", 100, 0, "" },
-	{ "Pia", "DRUID", 91, 0, "healer" }, { "Ulf", "ROGUE", 58, 20, "" }, { "Thea", "PALADIN", 100, 0, "far" }, { "Egon", "WARLOCK", 100, 0, "" }, { "Wilma", "PRIEST", 84, 0, "poison" }, { "Bo", "SHAMAN", 100, 0, "" } }
-local COUNT = { party = 5, raid = 40 }
+	{ "Lisbet", "MAGE", 100, 0, "far" }, { "Aldo", "PALADIN", 100, 0, "pending" }, { "Fenja", "ROGUE", 64, 14, "" }, { "Ruk", "SHAMAN", 100, 0, "accepted" }, { "Selma", "WARLOCK", 35, 0, "magic" },
+	{ "Odo", "WARRIOR", 82, 0, "tank threat" }, { "Nell", "PRIEST", 100, 0, "" }, { "Varg", "HUNTER", 0, 0, "coming" }, { "Imra", "MAGE", 77, 0, "heal " }, { "Jorn", "WARRIOR", 0, 0, "ghost" },
+	{ "Pia", "DRUID", 91, 0, "healer" }, { "Ulf", "ROGUE", 58, 20, "" }, { "Thea", "PALADIN", 100, 0, "far" }, { "Egon", "WARLOCK", 100, 0, "drink" }, { "Wilma", "PRIEST", 84, 0, "poison" }, { "Bo", "SHAMAN", 100, 0, "" } }
+local COUNT = { party = 5, raid = 40, partypet = 2, raidpet = 7 }
+local PETS = { { "Humar", "HUNTER", 100, 0, "" }, { "Zhaphyr", "WARLOCK", 62, 0, "" }, { "Echo", "HUNTER", 34, 12, "" }, { "Volkarn", "WARLOCK", 100, 0, "" }, { "Bruno", "HUNTER", 0, 0, "" } }
 local COLORS = { magic = "mana", poison = "rep" }
 local made = {}
 
@@ -31,9 +32,12 @@ local function Fill(cell, person)
 	GR.ShowMana(cell, person[2] ~= "WARRIOR" and person[2] ~= "ROGUE" and (wanted == "all" or wanted == "healer" and flags:find("healer") ~= nil))
 	cell.mana:SetMinMaxValues(0, 100)
 	cell.mana:SetValue(health == 0 and 0 or 100 - spent)
-	cell.value:SetText(health == 0 and L["Dead"] or health < 100 and health or "")
-	cell.value:SetTextColor(Style.Color(health == 0 and "muted" or health < 50 and "bad" or "ink"))
+	local ghost = flags:find("ghost")
+	cell.value:SetText(ghost and L["Ghost"] or health == 0 and L["Dead"] or health < 100 and health or "")
+	cell.value:SetTextColor(Style.Color(ghost and "air" or health == 0 and "muted" or health < 50 and "bad" or "ink"))
 	GR.ShowRez(cell, flags:match("coming") or flags:match("offered"))
+	GR.ShowSummon(cell, flags:match("pending") or flags:match("accepted"))
+	GR.ShowMeal(cell, flags:match("drink") or flags:match("eat ") and "eat")
 	GR.ShowRole(cell, flags:find("tank") and "TANK" or flags:find("healer") and "HEALER" or "")
 	cell.threat:SetShown(flags:find("threat") ~= nil)
 	cell.body:SetAlpha(flags:find("far") and 0.4 or 1)
@@ -59,11 +63,8 @@ local function Fill(cell, person)
 	end
 end
 
--- kind: "party", "raid" or nothing to end it.
-function GR.DrawExample()
-	for kind, box in pairs(made) do box:SetShown(kind == GR.example) end
-	local kind = GR.example
-	if not kind then return end
+local function DrawExample(kind)
+	local pets = GR.PETS[kind]
 	local holder = GR.holders[kind]
 	local box = made[kind]
 	if not box then
@@ -81,7 +82,7 @@ function GR.DrawExample()
 		local cell = box.cells[i]
 		if not cell then
 			cell = GR.NewCell(CreateFrame("Frame", nil, box))
-			cell.kind = kind
+			cell.kind, cell.pet = pets or kind, pets ~= nil
 			box.cells[i] = cell
 		end
 		cell.holder:SetSize(w, h)
@@ -91,11 +92,21 @@ function GR.DrawExample()
 			cell.holder:SetPoint("TOPLEFT", box, "TOPLEFT", (i - 1) * (w + gap), 0)
 		else
 			local x, y = 0, 0
-			if kind == "raid" then x, y = GR.GroupPlace(group + 1) end
+			if kind == "raid" then x, y = GR.GroupPlace(group + 1) elseif pets then x = group * (w + GR.COLUMN) end
 			cell.holder:SetPoint("TOPLEFT", box, "TOPLEFT", x, y - place * (h + gap))
 		end
 		GR.Dress(cell, look)
-		Fill(cell, PEOPLE[(i - 1) % #PEOPLE + 1])
+		local list = pets and PETS or PEOPLE
+		Fill(cell, list[(i - 1) % #list + 1])
 	end
 	box:Show()
+end
+
+-- GR.example: "party", "raid" or nothing to end it.
+function GR.DrawExample()
+	for _, box in pairs(made) do box:Hide() end
+	local kind = GR.example
+	if not kind then return end
+	DrawExample(kind)
+	if GR.PetsOf(kind .. "pet") then DrawExample(kind .. "pet") end
 end

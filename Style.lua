@@ -45,10 +45,18 @@ local fonts, bars = {}, {} -- what Style made: redrawn when the profile changes
 
 local function DB() return K:GetDB("Style") end
 
+-- Our letters are Latin only: for the others the game's, narrow and as it writes itself.
+local SCRIPTS = {
+	ruRU = { "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT___CYR.TTF" }, koKR = { "Fonts\\2002.TTF" }, zhCN = { "Fonts\\ARKai_T.TTF" }, zhTW = { "Fonts\\blei00d.TTF" },
+}
+-- (the game's language counts too: with English words chosen, names and things still come in the game's)
+function Style.Script() return SCRIPTS[K:Language()] or SCRIPTS[GetLocale()] end
+
 -- The file of our letters. Numbers are a step finer than words.
 local FINER = { medium = "regular", regular = "light", light = "extralight" }
 function Style.File(key, weight)
-	local db = DB()
+	local db, script = DB(), Style.Script()
+	if script then return db.face == "game" and script[2] or script[1] end
 	if (db.design == "steel" or db.design == "glass" or db.design == "deco") and (key == "title" or key == "tipTitle") then return STANDARD_TEXT_FONT end -- (headings in the game's own letters)
 	if db.design == "stars" and key == "title" and db.face == "barlow" then weight = "light" end
 	if db.face == "arial" then return "Fonts\\ARIALN.TTF" elseif db.face == "game" then return STANDARD_TEXT_FONT end

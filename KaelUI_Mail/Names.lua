@@ -23,13 +23,13 @@ end
 
 -- typed: begins the first or the last name.
 local function Fits(name, typed)
-	name = name:lower()
+	name = K.Lower(name)
 	return name:sub(1, #typed) == typed or name:find(" " .. typed, 1, true) ~= nil
 end
 
 -- { name, kind }, the nearest first.
 function M.Suggest(text)
-	local typed, found, at = strtrim(text):lower(), {}, {}
+	local typed, found, at = K.Lower(strtrim(text)), {}, {}
 	if typed == "" then return found end
 	local me, realm = K.State.FullName("player"), Realm(UnitGUID("player"))
 	local function Add(name, kind)
@@ -61,7 +61,7 @@ function M.Suggest(text)
 		return a.name < b.name
 	end)
 	for i = #found, MOST + 1, -1 do found[i] = nil end
-	if #found == 1 and found[1].name:lower() == typed then found[1] = nil end -- (it stands there already)
+	if #found == 1 and K.Lower(found[1].name) == typed then found[1] = nil end -- (it stands there already)
 	return found
 end
 

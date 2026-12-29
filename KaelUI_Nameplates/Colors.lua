@@ -1,6 +1,6 @@
 -- What the colours say. The line: red attacks on sight, yellow is neutral, green friendly. Or, as a choice, the threat: red
 -- attacks us, orange soon will (the other way round for tanks), light fights someone else or nobody.
--- The name: class for players, green for friends, yellow for the neutral.
+-- The name: class for players, green for friends, yellow for the neutral. Friendly players also in a colour of one's choice.
 local _, N = ...
 local K = KaelUI
 local Style = K.Style
@@ -16,9 +16,22 @@ local function ClassColor(unit)
 	if color then return color.r, color.g, color.b end
 end
 
+-- "class", "green", "white", or "own": the colour in friendOwn, as "RRGGBB".
+local function FriendColor()
+	local db = K:GetDB("Nameplates")
+	if db.friendColor == "green" then return Style.Color("rep") end
+	if db.friendColor == "white" then return 1, 1, 1 end
+	if db.friendColor == "own" then
+		local r, g, b = db.friendOwn:match("^(%x%x)(%x%x)(%x%x)$")
+		if r then return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255 end
+	end
+end
+
 function N.NameColor(unit)
 	if UnitIsTapDenied(unit) then return Style.Color("muted") end
-	local r, g, b = ClassColor(unit)
+	local r, g, b
+	if UnitIsPlayer(unit) and N.IsFriend(unit) then r, g, b = FriendColor() end
+	if not r then r, g, b = ClassColor(unit) end
 	if r then return r, g, b end
 	if N.IsFriend(unit) then return Style.Color("rep") end
 	return Style.Color(UnitReaction(unit, "player") == 4 and "neutral" or "ink")

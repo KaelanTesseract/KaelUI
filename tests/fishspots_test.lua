@@ -162,6 +162,27 @@ f.map = 1440
 W.update(0.3)
 check(not sign(far), "another map: none")
 f.map = 1411
+local listed
+for map, keys in pairs(F.PLACES) do
+	check(C_Map ~= nil and F.CATCHES[map] ~= nil, "a listed map has catches: " .. map)
+	for _, at in ipairs(keys) do
+		local px, py = F.SpotPlace(at)
+		check(px > 0 and px < 1 and py > 0 and py < 1, "a place on the map: " .. at)
+	end
+end
+W.update(0.3)
+for _, at in ipairs(F.PLACES[1411]) do listed = listed or find(at) and find(at).seen == 0 and at end
+check(listed and F.SpotSure(find(listed)) and find(listed).own == 0, "a spot of our list: sure, but not our own")
+check(sign(listed), "it has a hook")
+local lines = {}
+local add = GameTooltip.AddDoubleLine
+GameTooltip.AddDoubleLine = function(_, name, share) lines[#lines + 1] = share end
+sign(listed).scripts.OnEnter(sign(listed))
+GameTooltip.AddDoubleLine = add
+check(lines[1] == "94 %", "it tells what bites in the area: " .. tostring(lines[1]))
+local before = #F.Spots(1411)
+hear(spot(B, listed, 2, "6303:2"), "PARTY", "Bob")
+check(#F.Spots(1411) == before and find(listed).listed and find(listed).people == 1 and find(listed).seen == 2, "told of one in the list: still one spot")
 db().spots = false
 K:RedrawFishing()
 W.update(0.3)
@@ -171,9 +192,9 @@ db().spots = true
 -- ---- the guide and the settings --------------------------------------------------------------------------------------------
 f.skill = { 130, 150, 25 }
 K:ToggleFishGuide()
-check(F.guide.based.text:find("From guild and group: 8.", 1, true), "the guide counts them apart: " .. F.guide.based.text)
+check(F.guide.based.text:find("From guild and group: 10.", 1, true), "the guide counts them apart: " .. F.guide.based.text)
 local people, spots = K:FishOthers()
-check(people == 2 and spots == 2, "how many told something")
+check(people == 2 and spots == 3, "how many told something")
 db().share = false
 K:RedrawFishing()
 local said = #f.said

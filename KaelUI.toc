@@ -12,6 +12,15 @@
 Core.lua
 Locale.lua
 Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\ptBR.lua
+Locales\itIT.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 DB.lua
 Style.lua
 Mover.lua
@@ -23,5 +32,6 @@ UnitParts.lua
 Launcher.lua
 Profiles.lua
 AddonState.lua
+News.lua
 LoginCheck.lua
 ProfileSwitch.lua

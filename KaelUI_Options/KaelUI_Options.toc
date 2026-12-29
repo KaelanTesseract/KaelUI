@@ -21,6 +21,7 @@ Supplies.lua
 Meter.lua
 Nameplates.lua
 Group.lua
+Crew.lua
 Clicks.lua
 Auras.lua
 Remind.lua
@@ -40,5 +41,7 @@ Boss.lua
 Radar.lua
 Way.lua
 Books.lua
+Rares.lua
 Fishing.lua
 Welcome.lua
+Help.lua

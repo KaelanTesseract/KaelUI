@@ -31,6 +31,16 @@ local function Ours(frame) -- the pictures we added
 	return n
 end
 
+-- The note that the world will refresh.
+ShardTransferImminentFrame = CreateFrame("Button", nil, UIParent)
+ShardTransferImminentFrame:Hide()
+ShardTransferImminentFrame.edge = Tex(ShardTransferImminentFrame, "UI-Toast-Border")
+ShardTransferImminentFrame.glow = Tex(ShardTransferImminentFrame, "Interface\\FriendsFrame\\UI-Toast-Flair", "OVERLAY")
+ShardTransferImminentFrame.Text = Text(ShardTransferImminentFrame, 0.5, 0.8, 1)
+ShardTransferImminentMinimizeButton = CreateFrame("Button", nil, UIParent)
+ShardTransferImminentMinimizeButton:Hide()
+local small = Tex(ShardTransferImminentMinimizeButton, "RedButton-Expand")
+
 -- One of the game's windows, with a piece of each kind.
 local trade = CreateFrame("Frame", "ClassTrainerFrame", UIParent)
 trade:Hide()
@@ -224,4 +234,15 @@ check(Ours(release) == 2 and #G.errors == 0, "and ours is there " .. tostring(G.
 died:Hide()
 died:Show()
 check(Ours(release) == 2, "once only")
+local note, fold = ShardTransferImminentFrame, ShardTransferImminentMinimizeButton
+note:Show()
+fold:Show()
+check(note.edge.alpha == 0 and small.alpha == 0 and Ours(note) >= 1 and Ours(fold) >= 1, "the note of the refreshing world is ours")
+local before, signs = Ours(note), {}
+for _, t in ipairs({ fold:GetRegions() }) do if t.GetText and t:GetText() then signs[#signs + 1] = t end end
+check(#signs == 1 and signs[1]:GetText() == "–", "its button folds it away")
+note:Hide()
+check(signs[1]:GetText() == "+", "and out again")
+note:Show()
+check(Ours(note) == before and #G.errors == 0, "dressed once " .. tostring(G.errors[1]))
 G.finish()

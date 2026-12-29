@@ -174,9 +174,11 @@ function Frame:SetAttribute(k, v)
 end
 function Frame:GetAttribute(k) return self.attrs[k] end
 function Frame:CreateAnimationGroup()
-	local group = { Play = function(g) g.played = (g.played or 0) + 1 end, Stop = function() end }
+	local group = { Play = function(g) g.played = (g.played or 0) + 1 end, Stop = function() end,
+		SetLooping = function(_, kind) assert(kind == "NONE" or kind == "REPEAT" or kind == "BOUNCE") end }
 	function group:CreateAnimation(kind)
-		assert(kind == "Alpha")
+		assert(kind == "Alpha" or kind == "Translation")
+		if kind == "Translation" then return { SetOffset = function(_, x, y) assert(x and y) end, SetDuration = function() end } end
 		return { SetFromAlpha = function() end, SetToAlpha = function() end, SetDuration = function() end }
 	end
 	return group
@@ -232,6 +234,8 @@ function Frame:SetID(id) self.id = id end
 
 local PlayerModel = setmetatable({}, { __index = Frame })
 function PlayerModel:SetUnit(unit) self.unit = unit end
+function PlayerModel:ClearModel() self.unit, self.display = nil, nil end
+function PlayerModel:SetCreature(id) self.creature = assert(tonumber(id)) end
 function PlayerModel:SetRotation(angle) self.rotation = assert(tonumber(angle)) end
 function PlayerModel:SetDisplayInfo(id) self.display = assert(tonumber(id)) end
 local DressUpModel = setmetatable({}, { __index = PlayerModel })

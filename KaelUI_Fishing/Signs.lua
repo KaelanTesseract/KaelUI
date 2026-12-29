@@ -1,4 +1,4 @@
--- The spots on the world map: a small hook each. Green: caught there oneself; light: told by two others or more; faint: by one only.
+-- The spots on the world map: a small hook each. Green: caught there oneself; light: told by two others or more, or in our list; faint: by one only.
 local _, F = ...
 local K = KaelUI
 local L = K.L
@@ -14,13 +14,18 @@ local function Tip(sign)
 	GameTooltip:SetOwner(sign, "ANCHOR_RIGHT")
 	GameTooltip:SetText(L["Fishing spot"])
 	local list = {}
-	for id, count in pairs(spot.items) do list[#list + 1] = { id, count } end
+	local r, g, b = Style.Color("muted")
+	local from = spot
+	if spot.seen == 0 then -- (only the place is known: what bites in the whole area)
+		from = F.CATCHES[drawn.map] or { seen = 1, items = {} }
+		GameTooltip:AddLine(L["What bites in this area:"], r, g, b)
+	end
+	for id, count in pairs(from.items) do list[#list + 1] = { id, count } end
 	table.sort(list, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
 	for i = 1, math.min(#list, LINES) do
-		GameTooltip:AddDoubleLine(F.ItemName(list[i][1]), ("%d %%"):format(list[i][2] / spot.seen * 100 + 0.5), 1, 1, 1, 1, 1, 1)
+		GameTooltip:AddDoubleLine(F.ItemName(list[i][1]), ("%d %%"):format(list[i][2] / from.seen * 100 + 0.5), 1, 1, 1, 1, 1, 1)
 	end
-	local r, g, b = Style.Color("muted")
-	GameTooltip:AddLine(L["%d catches, %d of them yours"]:format(spot.seen, spot.own), r, g, b)
+	if spot.seen > 0 then GameTooltip:AddLine(L["%d catches, %d of them yours"]:format(spot.seen, spot.own), r, g, b) end
 	if spot.people > 0 then
 		if F.SpotSure(spot) then
 			GameTooltip:AddLine(L["Players who told of it: %d"]:format(spot.people), r, g, b)

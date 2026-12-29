@@ -282,13 +282,14 @@ local function LookPage(page, frame)
 end
 
 -- ---- 2: sizes and language ---------------------------------------------------------------------------------------------------
+-- (more than one row of them: lower ones)
 local function Choice(page, frame, y, name, about, list, current, pick)
 	Words(frame, "flightSmall", "ink", 0, y, INNER, name)
 	Words(frame, "welcome", "muted", 0, y - 32, INNER, about)
 	local row = {}
-	local width = (INNER - 3 * GAP) / 4
+	local width, high = (INNER - 3 * GAP) / 4, #list > 4 and 44 or 58
 	for i, own in ipairs(list) do
-		row[i] = Field(frame, (i - 1) * (width + GAP), y - 66, width, 58, function()
+		row[i] = Field(frame, (i - 1) % 4 * (width + GAP), y - 66 - math.floor((i - 1) / 4) * (high + GAP), width, high, function()
 			pick(own[2])
 			page.Refresh()
 			samples.window.Draw()
@@ -296,6 +297,8 @@ local function Choice(page, frame, y, name, about, list, current, pick)
 		row[i].marked = true
 		local text = UI.Text(row[i], "welcome", "ink")
 		text:SetPoint("CENTER", row[i], "CENTER", 0, 0)
+		text:SetWidth(width - 12)
+		text:SetWordWrap(false)
 		text:SetText(own[1])
 	end
 	page.rows[#page.rows + 1] = function() for i, own in ipairs(list) do row[i].Set(current() == own[2]) end end
@@ -311,7 +314,7 @@ local function SizePage(page, frame)
 		{ { "90 %", 0.9 }, { "100 %", 1 }, { "110 %", 1.1 }, { "120 %", 1.2 } },
 		function() return K:GetDB("Style").textScale end, function(value) K:GetDB("Style").textScale = value; K:RefreshStyle() end)
 	page.language = Choice(page, frame, -TOP - 336, L["Language"], L["To be seen after the last step."],
-		{ { L["The game's"], false }, { "Deutsch", "deDE" }, { "English", "enUS" } },
+		K:Languages(),
 		function() return KaelUIDB.language or false end, function(value) KaelUIDB.language = value or nil end) -- (not applied now: half of the words would stay)
 	function page.Refresh() for _, Draw in ipairs(page.rows) do Draw() end end
 end
@@ -388,7 +391,7 @@ local TIPS = {
 	{ "/kui options", "All settings, with a search at the top." },
 	{ "/kui move", "Move the displays with the mouse." },
 	{ "/kui addons", "Switch addons on and off, for each character." },
-	{ "/kui welcome", "Show these questions again." },
+	{ "/kui help", "Help: first steps and where to find what." },
 }
 local function EndPage(page, frame)
 	for i, own in ipairs(TIPS) do

@@ -77,7 +77,7 @@ function B.Describe(item)
 	local info = item.info
 	local _, kind, subkind, _, _, class = C_Item.GetItemInfoInstant(info.itemID)
 	item.class = class
-	item.words = ((info.itemName or "") .. " " .. (kind or "") .. " " .. (subkind or "")):lower()
+	item.words = K.Lower((info.itemName or "") .. " " .. (kind or "") .. " " .. (subkind or ""))
 	return item
 end
 

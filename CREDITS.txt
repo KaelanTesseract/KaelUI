@@ -7,7 +7,13 @@ Fishing guide: what bites where (KaelUI_Fishing/Catches.lua)
   Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/).
   Source: https://github.com/JIVESCORP/eg-link-output-wowf
-  Changed: only the fishing catches, added up over all builds.
+  Changed: only the fishing catches, added up over all builds, and their places, those close together as one.
+
+Rares: their looks and places (KaelUI_QoL/RareList.lua); bosses: their looks (KaelUI_QoL/BossLooks.lua)
+  Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+  Source: https://github.com/JIVESCORP/eg-link-output-wowf
+  Changed: only the bosses' looks; only the rares, their most common look, and their places from all builds, thinned out.
 
 Gear score
   The numbers of GearScoreLite by Mirrikat45, as TacoTip by kebabstorm (MIT) uses them.

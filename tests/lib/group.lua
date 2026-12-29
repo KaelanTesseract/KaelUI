@@ -20,6 +20,13 @@ return function(G)
 		for _, p in ipairs(curve.points) do if part >= p[1] then found = p[2] end end
 		return { GetRGBA = function() return S(found.r), S(found.g), S(found.b), S(found.a or 1) end }
 	end
+	function UnitPowerPercent(unit, kind, unmodified, curve)
+		assert(kind == 0 and curve)
+		local part, found = (G.units[unit].mana or 200) / 200
+		if curve.type ~= Enum.LuaCurveType.Step then return S(part * 100) end
+		for _, p in ipairs(curve.points) do if part >= p[1] then found = p[2] end end
+		return { GetRGBA = function() return S(found.r), S(found.g), S(found.b), S(found.a or 1) end }
+	end
 	function CreateUnitHealPredictionCalculator() return { GetIncomingHeals = function(c) return S(c.coming), S(0), S(0), S(false) end } end
 	function UnitGetDetailedHealPrediction(unit, healer, c) assert(healer == "player") c.coming = G.units[unit].coming or 0 end
 	function UnitInRange(unit) local u = G.units[unit] return S(u.far ~= true), S(u.unchecked ~= true) end
@@ -30,6 +37,18 @@ return function(G)
 	function UnitGroupRolesAssigned(unit) local r = G.units[unit].role or "NONE" if G.hiddenRoles then return S(r) end return r end
 	function GetPartyAssignment(what, unit) assert(what == "MAINTANK") return G.units[unit].main == true end
 	function UnitHasIncomingResurrection(unit) local u = G.units[unit] return u ~= nil and u.raised == true end
+	function UnitIsGhost(unit) local u = G.units[unit] return u ~= nil and u.ghost == true end
+	Enum.SummonStatus = { None = 0, Pending = 1, Accepted = 2, Declined = 3 }
+	C_IncomingSummon = { HasIncomingSummon = function(unit) return (G.units[unit].summon or 0) > 0 end, IncomingSummonStatus = function(unit) return G.units[unit].summon or 0 end }
+	C_Secrets = C_Secrets or { ShouldAurasBeSecret = function() return G.hidden == true end }
+	C_UnitAuras = C_UnitAuras or {}
+	C_UnitAuras.GetAuraDataBySpellName = function(unit, name, filter)
+		assert(filter == "HELPFUL" and not InCombatLockdown() and not G.hidden)
+		return G.units[unit] and G.units[unit].buffs and G.units[unit].buffs[name] and { name = name } or nil
+	end
+	function IsInRaid() return G.mode == "raid" end
+	function IsInGroup() return G.mode ~= nil and G.mode ~= "solo" end
+	function GetNumGroupMembers() return G.mode ~= "solo" and #(G.members or {}) or 0 end
 	G.now = 100
 	function GetTime() return G.now end
 	function GetReadyCheckStatus(unit) return G.units[unit].ready end
@@ -48,6 +67,14 @@ return function(G)
 	local function visible(f) while f do if not f:IsShown() then return false end f = f.parent end return true end
 	local function wanted(h)
 		local list, a = {}, h.attrs
+		if h.pets then -- (as the game's: a master's class is in the filter, and the pet is there)
+			local filter = "," .. a.groupFilter .. ","
+			if G.mode == "solo" and not a.showSolo or G.mode == "raid" and not a.showRaid or G.mode == "party" and not a.showParty then return list end
+			for i, m in ipairs(G.members) do
+				if m.pet and filter:find("," .. m.class .. ",", 1, true) then list[#list + 1] = G.mode == "raid" and "raidpet" .. i or i == 1 and "pet" or "partypet" .. i - 1 end
+			end
+			return list
+		end
 		if G.mode == "raid" and a.showRaid then
 			for i, m in ipairs(G.members) do if tostring(m.group) == a.groupFilter then list[#list + 1] = "raid" .. i end end
 		elseif G.mode ~= "solo" and a.showParty then
@@ -101,7 +128,8 @@ return function(G)
 			function box:SetUnit(unit) assert(type(unit) == "string") set(self, unit) end
 			for _, group in ipairs(box.groups) do assert(#group.buttons > 0) end
 		end
-		if template == "SecureGroupHeaderTemplate" then
+		if template == "SecureGroupHeaderTemplate" or template == "SecureGroupPetHeaderTemplate" then
+			f.pets = template == "SecureGroupPetHeaderTemplate"
 			f.protected = true
 			f:Hide()
 			f.scripts.OnShow = update
@@ -149,6 +177,8 @@ return function(G)
 			m.class = m.class or m[2]
 			m.player = true
 			if i == 1 then G.units.player = m end
+			G.units[raid and "raidpet" .. i or i == 1 and "pet" or "partypet" .. i - 1] = m.pet
+			if m.pet then m.pet.max = m.pet.max or 100 end
 			if raid then G.units["raid" .. i] = m elseif i > 1 then G.units["party" .. i - 1] = m end
 		end
 		for f in pairs(drivers) do drive(f) end

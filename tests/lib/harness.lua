@@ -72,7 +72,7 @@ end
 -- named frame the addon makes.
 local ALLOWED_GLOBALS = { GetMinimapShape = true, BINDING_HEADER_KAELUI = true, BINDING_NAME_KAELUI_MOUNTS = true, BINDING_NAME_KAELUI_PETS = true, BINDING_NAME_KAELUI_TOYS = true, BINDING_NAME_KAELUI_BOOKS = true, BINDING_NAME_KAELUI_LAYER = true, BINDING_NAME_KAELUI_FISH = true, BINDING_NAME_KAELUI_FISHGUIDE = true, KaelUI_FishBar = true, KaelUI_FishCast = true, BINDING_NAME_KAELUI_CLICKS = true, KaelUI_MeterPanel = true, KaelUIMinimapButton = true,
 	KaelUI = true, KaelUIDB = true, SLASH_KAELUI1 = true,
-	KaelUI_player = true, KaelUI_target = true, KaelUI_targettarget = true, KaelUI_pet = true,
+	KaelUI_partypet = true, KaelUI_raidpet = true, KaelUI_player = true, KaelUI_target = true, KaelUI_targettarget = true, KaelUI_pet = true,
 }
 H.addonGlobals = {} -- name -> file, for every new global the addon's code created
 

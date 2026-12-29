@@ -70,11 +70,29 @@ check(next(KaelUIDB.profiles.Raid.Good) == nil, "profiles left during the sessio
 -- ---- language -----------------------------------------------------------------------------------------------------
 check(K.L["Commands:"] == "Befehle:", "German client: German")
 check(K.L["No such text"] == "No such text", "a missing translation shows the English")
-K:SetLanguage("enUS")
+check(next(K.locales) == "deDE" and next(K.locales, "deDE") == nil, "only the words in use are kept")
+G.language("enUS")
 check(K.L["Commands:"] == "Commands:", "the language can be switched")
+K.locales = G.languages
 G.start({ language = "deDE" })
 check(K.L["Commands:"] == "Befehle:", "and is remembered")
-K:SetLanguage(nil)
+G.language(nil)
+for _, own in ipairs(K.LANGUAGES) do
+	G.language(own[2])
+	check(own[2] == "enUS" or K.L["Settings"] ~= "Settings", "words for " .. own[2])
+end
+G.language("ruRU")
+check(K:Languages()[9][1] == "Русский" and K:Languages()[9][2] == "ruRU" and #K:Languages() == 12, "the languages to choose from")
+check(K.Style.File("body"):find("ARIALN"), "Russian: letters that know it")
+G.language("koKR")
+check(K.Style.File("title"):find("2002"), "Korean likewise")
+G.language(nil)
+G.locale = "zhCN"
+G.language("enUS")
+check(K.Style.File("body"):find("ARKai"), "a Chinese game with English words: names still come in Chinese")
+G.locale = "deDE"
+G.language(nil)
+check(K.Lower("ÄÖÜ ÉÑ × ЁЖ МАГ Abc") == "äöü éñ × ёж маг abc", "small letters")
 
 -- ---- /kui -----------------------------------------------------------------------------------------------------------
 local got

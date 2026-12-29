@@ -11,3 +11,4 @@ __pycache__/
 
 # Mockups made from screenshots of the game: local only
 docs/superpowers/specs/design2/
+.data/

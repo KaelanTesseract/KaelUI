@@ -77,20 +77,44 @@ local function Meet(cell, unit)
 	cell.coming = unit ~= nil and Coming(unit)
 end
 
+-- A summon that waits for a yes, was taken or turned down. (The ritual itself the game doesn't tell of.)
+local function Summon(unit)
+	local there = C_IncomingSummon.HasIncomingSummon(unit)
+	if not Known(there) or not there then return end
+	local status, kinds = C_IncomingSummon.IncomingSummonStatus(unit), Enum.SummonStatus
+	if not Known(status) then return end
+	return status == kinds.Pending and "pending" or status == kinds.Accepted and "accepted" or status == kinds.Declined and "declined" or nil
+end
+
+-- (eating and drinking: Meals.lua)
+function parts.meal(cell, unit)
+	if cell.pet then return end
+	local now = GR.Meal(unit)
+	if now == cell.meals then return end
+	cell.meals = now
+	parts.health(cell, unit)
+end
+
 function parts.health(cell, unit)
 	local most = UnitHealthMax(unit)
 	cell.health:SetMinMaxValues(0, most)
 	cell.heal:SetMinMaxValues(0, most)
 	local connected, dead = UnitIsConnected(unit), UnitIsDeadOrGhost(unit)
-	local text = Known(connected) and not connected and L["Offline"] or Known(dead) and dead and L["Dead"]
+	local gone = not cell.pet and Known(connected) and not connected
+	cell.dead = not gone and Known(dead) and dead or false
+	local ghost = cell.dead and UnitIsGhost(unit) -- (has let the spirit go)
+	ghost = Known(ghost) and ghost
+	local text = gone and L["Offline"] or ghost and L["Ghost"] or cell.dead and L["Dead"]
 	cell.health:SetValue(text and 0 or UnitHealth(unit))
 	if not text then Forget(cell) end -- (alive)
 	if cell.offered and GetTime() - cell.offered >= OFFER then cell.offered = nil end
 	if text then
 		cell.heal:SetValue(0)
 		cell.value:SetText(text)
-		cell.value:SetTextColor(Style.Color("muted"))
-		GR.ShowRez(cell, text == L["Dead"] and (cell.coming and "coming" or cell.offered and "offered") or nil)
+		cell.value:SetTextColor(Style.Color(ghost and "air" or "muted"))
+		GR.ShowRez(cell, cell.dead and (cell.coming and "coming" or cell.offered and "offered") or nil)
+		GR.ShowSummon(cell, Summon(unit), true)
+		GR.ShowMeal(cell)
 		return
 	end
 	GR.ShowRez(cell)
@@ -98,11 +122,16 @@ function parts.health(cell, unit)
 	cell.heal:SetValue((calculator:GetIncomingHeals()))
 	cell.value:SetFormattedText("%.0f", UnitHealthPercent(unit, true, percents))
 	cell.value:SetTextColor(UnitHealthPercent(unit, true, colors):GetRGBA())
+	GR.ShowSummon(cell, Summon(unit), InCombatLockdown()) -- (in a fight the health stays to be read)
+	GR.ShowMeal(cell, cell.meals)
 end
+
+-- "partypet2" belongs to "party2".
+local function Master(unit) return unit == "pet" and "player" or (unit:gsub("pet", "")) end
 
 function parts.identity(cell, unit)
 	cell.name:SetText((UnitName(unit)))
-	local _, class = UnitClass(unit)
+	local _, class = UnitClass(cell.pet and Master(unit) or unit) -- (a pet in its master's colour)
 	GR.PaintClass(cell, Known(class) and class or nil)
 end
 
@@ -142,6 +171,7 @@ end
 
 -- The role taken in the group window; in a raid also who was named main tank.
 function parts.role(cell, unit)
+	if cell.pet then return GR.ShowRole(cell, "") end
 	local role = UnitGroupRolesAssigned(unit)
 	if not Known(role) then role = "" end
 	if role ~= "TANK" and role ~= "HEALER" then
@@ -211,8 +241,16 @@ function GR.Watch()
 	local events = CreateFrame("Frame")
 	for event in pairs(OWN) do events:RegisterEvent(event) end
 	for event in pairs(ALL) do events:RegisterEvent(event) end
-	C_Timer.NewTicker(1, function() MarkEach("range") end) -- (should the game leave out a change: nobody stays pale for long)
+	C_Timer.NewTicker(1, function()
+		MarkEach("range") -- (should the game leave out a change: nobody stays pale for long)
+		for _, cell in pairs(units) do if cell.dead then Mark(cell, "health") end end -- (no event tells for certain that a spirit was let go)
+	end)
 	events:RegisterEvent("INCOMING_RESURRECT_CHANGED")
+	events:RegisterEvent("INCOMING_SUMMON_CHANGED")
+	events:RegisterEvent("UNIT_PET")
+	events:RegisterEvent("UNIT_AURA")
+	events:RegisterEvent("PLAYER_REGEN_DISABLED")
+	events:RegisterEvent("PLAYER_REGEN_ENABLED")
 	events:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 	events:RegisterEvent("GROUP_ROSTER_UPDATE")
 	events:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -221,6 +259,24 @@ function GR.Watch()
 			K.Safe(Casted, spell)
 		elseif event == "INCOMING_RESURRECT_CHANGED" then
 			K.Safe(Rez, unit)
+		elseif event == "UNIT_PET" then -- (another one behind the same unit)
+			for one, cell in pairs(units) do
+				if cell.pet and Master(one) == unit then
+					Meet(cell, one)
+					GR.Redraw(cell)
+				end
+			end
+		elseif event == "UNIT_AURA" then
+			local cell = units[unit]
+			if cell and not InCombatLockdown() then Mark(cell, "meal") end
+		elseif event == "INCOMING_SUMMON_CHANGED" then
+			local cell = units[unit]
+			if cell then Mark(cell, "health") else MarkEach("health") end
+		elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
+			for _, cell in pairs(units) do
+				if cell.summon:IsShown() then Mark(cell, "health") end
+				Mark(cell, "meal")
+			end
 		elseif OWN[event] then
 			local cell = units[unit]
 			if cell then Mark(cell, OWN[event]) end

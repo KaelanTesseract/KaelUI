@@ -41,7 +41,9 @@ return function(G)
 	function CreateVector2D(x, y) return { x = x, y = y, GetXY = function() return x, y end } end
 	C_Map.GetWorldPosFromMapPos = function(map, p) if map ~= 99 then return 0, CreateVector2D(400 - p.y * 800, 500 - p.x * 1000) end end
 	C_Map.HasUserWaypoint = function() return G.mark ~= nil end
-	C_Map.GetUserWaypoint = function() return G.mark end
+	C_Map.GetUserWaypoint = function() -- (as in the game: the bare figures, without GetXY)
+		return G.mark and { uiMapID = G.mark.uiMapID, position = { x = G.mark.position.x, y = G.mark.position.y } }
+	end
 	G.questsOn, G.watches, G.steps = {}, {}, {} -- map -> { { questID, x, y } }; the list's quests; quest -> { map, x, y }
 	C_QuestLog.GetQuestsOnMap = function(map) return G.questsOn[map] end
 	C_QuestLog.GetNextWaypoint = function(id) if G.steps[id] then return unpack(G.steps[id]) end end
@@ -155,6 +157,7 @@ return function(G)
 	C_Item.GetItemCount = function(id) return G.carry[id] or 0 end
 	C_Item.GetItemIconByID = C_Item.GetItemIconByID or function(id) return 1000 + id end
 	SOUNDKIT = SOUNDKIT or {}
+	UnitClassification = UnitClassification or function() return "normal" end
 	PlaySound = PlaySound or function() end
 	C_Item.GetItemNameByID = C_Item.GetItemNameByID or function() end
 	C_Item.RequestLoadItemDataByID = C_Item.RequestLoadItemDataByID or function() end

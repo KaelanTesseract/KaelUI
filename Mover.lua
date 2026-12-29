@@ -13,9 +13,16 @@ local function Saved(key)
 	if type(p) == "table" and type(p[1]) == "string" and type(p[2]) == "string" and type(p[3]) == "number" and type(p[4]) == "number" then return p end
 end
 
+local function Point(key)
+	local own = movers[key].default
+	return Saved(key) or type(own) == "function" and own() or own
+end
+-- Where a part stands: { point, UIParent's point, x, y }.
+function K:PlaceOf(key) return movers[key] and Point(key) end
+
 local function Place(key)
 	local mover = movers[key]
-	local p, frame = Saved(key) or mover.default, mover.frame
+	local p, frame = Point(key), mover.frame
 	local size = mover.size()
 	frame:SetScale(Style.Scale(size))
 	frame:ClearAllPoints()
@@ -26,19 +33,29 @@ local function PlaceAll()
 	for _, key in ipairs(order) do Place(key) end
 end
 
-local function MoveTo(key, x, y)
-	local p = Saved(key) or movers[key].default
-	K:GetDB("Mover")[key] = { p[1], p[2], x, y }
+-- Those that stand beside another one go with it. (In combat only free windows can be moved: nothing stands beside them, and
+-- the group's frames must not be touched.)
+local function PlaceWith(key)
 	Place(key)
+	if InCombatLockdown() then return end
+	for _, other in ipairs(order) do
+		if other ~= key and type(movers[other].default) == "function" and not Saved(other) then Place(other) end
+	end
+end
+
+local function MoveTo(key, x, y)
+	local p = Point(key)
+	K:GetDB("Mover")[key] = { p[1], p[2], x, y }
+	PlaceWith(key)
 end
 
 function K:ResetPosition(key)
 	K:GetDB("Mover")[key] = nil
-	Place(key)
+	PlaceWith(key)
 end
 
 function K:NudgePosition(key, dx, dy)
-	local p = Saved(key) or movers[key].default
+	local p = Point(key)
 	MoveTo(key, p[3] + dx, p[4] + dy)
 end
 
@@ -104,7 +121,7 @@ function K:MoveBy(piece, key)
 	piece:EnableMouse(true)
 	piece:RegisterForDrag("LeftButton")
 	piece:SetScript("OnDragStart", function()
-		local p = Saved(key) or movers[key].default
+		local p = Point(key)
 		local cx, cy = Cursor()
 		local dx, dy = p[3] - cx, p[4] - cy
 		piece:SetScript("OnUpdate", function()
@@ -134,7 +151,7 @@ local function CreateHandle(key)
 	end)
 	handle:SetScript("OnDragStart", function()
 		Select(key)
-		local p = Saved(key) or mover.default
+		local p = Point(key)
 		local cx, cy = Cursor()
 		local dx, dy = p[3] - cx, p[4] - cy
 		handle:SetScript("OnUpdate", function() -- only while dragging
@@ -219,7 +236,7 @@ end
 
 function K:IsMoving() return moving end
 
--- defaultPoint: { point, UIParent's point, x, y } in Style's units; size(): the part's own size factor (optional).
+-- defaultPoint: { point, UIParent's point, x, y } in Style's units, or a function that gives it (beside another part); size(): the part's own size factor (optional).
 function K:RegisterMover(frame, key, label, defaultPoint, size)
 	if not movers[key] then order[#order + 1] = key end
 	local mover = movers[key] or {} -- (the same table again: its handle belongs to it)

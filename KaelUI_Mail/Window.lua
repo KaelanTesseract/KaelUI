@@ -287,7 +287,7 @@ function M.Create(close)
 	window.inbox = CreateFrame("Frame", nil, window)
 	window.inbox:SetAllPoints(window)
 	window.search = UI.Field(window.inbox, L["Search"], function(text)
-		text = strtrim(text):lower()
+		text = K.Lower(strtrim(text))
 		M.search, M.offset = text ~= "" and text or nil, 0
 		M.Draw()
 	end)

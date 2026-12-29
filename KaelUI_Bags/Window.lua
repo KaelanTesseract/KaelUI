@@ -310,7 +310,7 @@ function B.Create()
 
 	window.dust = B.Beside(B.dust.Create(window), window.people)
 	window.search = UI.Field(window, L["Search"], function(text)
-		text = strtrim(text):lower()
+		text = K.Lower(strtrim(text))
 		B.search = text ~= "" and text or nil
 		B.Shade()
 	end)

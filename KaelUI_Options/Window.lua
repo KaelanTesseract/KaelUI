@@ -20,11 +20,11 @@ local GROUPS = {
 	{ name = "Interface", shape = "tab_general", { "general" }, { "look" } },
 	{ name = "Profiles and addons", shape = "tab_profiles", { "profiles", "Profiles", lift = 30 }, { "characters", lift = 30 }, { "addons", still = true, lift = 22 } },
 	{ name = "Combat", shape = "state_fight", { "bars" }, { "plates", "Plates" }, { "meter", "Damage" }, { "procs" } },
-	{ name = "Group and healing", shape = "tab_group", { "group" }, { "clicks" } },
+	{ name = "Group and healing", shape = "tab_group", { "group" }, { "crew" }, { "clicks" } },
 	{ name = "Buffs and supplies", shape = "tab_remind", { "remind", "Reminders" }, { "auras" }, { "supplies" }, { "restock", "Restock" } },
 	{ name = "Windows", shape = "tab_windows", { "windows", "Our windows" }, { "bags" }, { "mail" }, { "skins", "The game's" } },
 	{ name = "Chat and tooltips", shape = "tab_chat", { "chat" }, { "tips" } },
-	{ name = "Quality of Life", shape = "tab_qol", { "qol", "Helpers" }, { "feed" }, { "zone" }, { "boss" }, { "way" }, { "books", "Books" }, { "fishing" }, { "radar" }, { "flight" }, { "away" } },
+	{ name = "Quality of Life", shape = "tab_qol", { "qol", "Helpers" }, { "feed" }, { "zone" }, { "boss" }, { "way" }, { "books", "Books" }, { "rares", "Rares" }, { "fishing" }, { "radar" }, { "flight" }, { "away" } },
 }
 O.GROUPS = GROUPS
 
@@ -266,7 +266,7 @@ end
 -- Every page says what stands on it and how far down (O.Rows does so by itself). more: further words it is found by.
 local marks = {}
 function O.Mark(page, label, y, more)
-	if page.key then marks[#marks + 1] = { key = page.key, label = strtrim(label), y = y, words = (label .. " " .. (more or "")):lower() } end
+	if page.key then marks[#marks + 1] = { key = page.key, label = strtrim(label), y = y, words = K.Lower(label .. " " .. (more or "")) } end
 end
 
 local function Order(key) -- (as in the menu)
@@ -277,10 +277,10 @@ end
 function O.Find(text)
 	for _, group in ipairs(GROUPS) do for _, own in ipairs(group) do if tabs[own[1]] then Build(own[1]) end end end
 	local list, words = {}, {}
-	for word in text:lower():gmatch("%S+") do words[#words + 1] = word end
+	for word in K.Lower(text):gmatch("%S+") do words[#words + 1] = word end
 	local function Fits(where) for _, word in ipairs(words) do if not where:find(word, 1, true) then return false end end return #words > 0 end
 	for key, tab in pairs(tabs) do
-		if Fits((tab.label .. " " .. tab.short):lower()) then list[#list + 1] = { key = key, label = tab.label, y = 0, whole = true } end
+		if Fits(K.Lower(tab.label .. " " .. tab.short)) then list[#list + 1] = { key = key, label = tab.label, y = 0, whole = true } end
 	end
 	for _, one in ipairs(marks) do if Fits(one.words) then list[#list + 1] = one end end
 	table.sort(list, function(a, b)

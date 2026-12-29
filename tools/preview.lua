@@ -3,7 +3,7 @@ local out, tab = arg[1], arg[2]
 local G = dofile("tests/lib/world.lua")
 dofile("tests/lib/addons.lua")(G)
 local H, W = G.H, G.W
-G.locale = "deDE"
+G.locale = os.getenv("KAELUI_LOCALE") or "deDE"
 local K = G.load()
 local on = { { "Questie", true }, { "Questie-Icons", true, group = "Questie" }, { "DBM-Core", true, title = "<DBM Core> Main Core" },
 	{ "DBM-VPVEM", false, title = "<DBM Media> Voicepack VEM" }, { "DBM-Dungeons", true, title = "<DBM Mod> Dungeons (Forever)" },
@@ -18,7 +18,7 @@ if not tab:find("^hud") then K:RegisterModule("UnitFrames", { defaults = { scale
 K:RegisterModule("Bars", { defaults = { fade = { left = "ooc", right = "ooc", middle = "never", menu = "never" }, alpha = 0, delay = 4 } })
 if tab == "meter" then K:RegisterModule("Meter", { defaults = { view = "side", ground = "haze", show = "always", rows = 5 } }) end
 function K:ArrangeBars() end
-if tab == "plates" then K:RegisterModule("Nameplates", { defaults = { size = 1, line = 2, length = 1, color = "attitude", effects = true, castbar = true } }) end
+if tab == "plates" then K:RegisterModule("Nameplates", { defaults = { size = 1, line = 2, length = 1, color = "attitude", effects = true, friendColor = "own", friendOwn = "7FCCFF", castbar = true } }) end
 K:RegisterModule("Chat", { defaults = { scale = 1, fade = "ooc", alpha = 0, delay = 8, whisper = 10 } })
 RAID_CLASS_COLORS.SHAMAN = { r = 0, g = 0.44, b = 0.87 }
 local look = tab:match("^meter%-(%a+)$")
@@ -26,13 +26,13 @@ if tab == "bags" then K:RegisterModule("Bags", { defaults = { look = "shelf", vi
 if tab == "fishing" then K:RegisterModule("Fishing", { defaults = { key = "SPACE", auto = true, lure = "click", sound = true, loot = true, quiet = 0, size = 1, spots = true, share = false } }) function K:FishOthers() return 3, 27 end function GetBindingText() return "Leertaste" end end
 if tab == "supplies" then K:RegisterModule("Supplies", { defaults = { kinds = {}, across = 12, size = 1, fade = "never", alpha = 0, delay = 4 } }) end
 local pickups = tab:match("^feed%-(%a+)$") -- (feed-plain, feed-cards, feed-haze: the loot list)
-local tome = tab == "book" or tab == "tomes" or tab == "layer" -- (the card of a library book nearby; the overview; the change of the layer)
+local tome = tab == "book" or tab == "rare" or tab == "tomes" or tab == "layer" -- (the card of a library book nearby; the overview; the change of the layer)
 local lands, tiny = tab:match("^zone%-(%a+)(%-?)$") -- (zone-haze ...; zone-haze-: a place)
 local slain, final = tab:match("^boss%-(%a+)(%-?)$") -- (boss-band ...; boss-band-: the last one)
 local radar, inside = tab:match("^radar%-(%a+)(%-?)$") -- (radar-glass, radar-sonar, ...; radar-glass-: in a dungeon)
 local rest = tab:match("^away%-(%a+)$") -- (away-fire, away-cover, ...: over the whole screen)
 local air = tab:match("^flight%-(%a+)$") or rest -- (flight-line, flight-map, ...: over the whole screen)
-if tab == "qol" or tab == "restock" or tab == "helpers" or tab == "feed" or tab == "flight" or tab == "away" or tab == "zone" or tab == "boss" or tab == "radar" or tab == "way" or tab == "books" or tab == "welcome" or tome or radar or pickups or air or lands or slain then
+if tab == "qol" or tab == "restock" or tab == "helpers" or tab == "feed" or tab == "flight" or tab == "away" or tab == "zone" or tab == "boss" or tab == "radar" or tab == "way" or tab == "books" or tab == "rares" or tab == "rare" or tab == "welcome" or tome or radar or pickups or air or lands or slain then
 	for _, name in ipairs({ "bags", "loot", "talk", "helpers" }) do dofile("tests/lib/" .. name .. ".lua")(G) end
 	if tab == "radar" or radar then
 		G.class = "SHAMAN"
@@ -48,7 +48,7 @@ if tab == "qol" or tab == "restock" or tab == "helpers" or tab == "feed" or tab 
 end
 if tab == "windows" then K:RegisterModule("Windows", { defaults = { vendor = "card", loot = "side", rolls = "haze", talk = "card", character = "card", space = true, edge = "left", scale = 0.9 } }) end
 if tab == "mail" then K:RegisterModule("Mail", { defaults = { on = true, look = "split", scale = 0.9 } }) end
-if tab == "group" then K:RegisterModule("Group", { defaults = { on = true, party = "tiles", raid = "tiles", partyWay = "auto", raidColumns = 8, partyMana = "all", raidMana = "healer", partyFill = "up", raidFill = "side", partySize = 0.85, raidSize = 0.85, solo = false, heals = true, harm = "mine" } }) end
+if tab == "group" or tab == "crew" then K:RegisterModule("Group", { defaults = { healers = "raid", healersWho = "role", healersMe = true, healersSize = 1, partyPets = "both", raidPets = "both", on = true, party = "tiles", raid = "tiles", partyWay = "auto", raidColumns = 8, partyMana = "all", raidMana = "healer", partyFill = "up", raidFill = "side", partySize = 0.85, raidSize = 0.85, solo = false, heals = true, harm = "mine" } }) end
 if tab == "clicks" then
 	dofile("tests/lib/units.lua")(G)
 	dofile("tests/lib/group.lua")(G)
@@ -214,6 +214,9 @@ elseif hud then
 	function UnitPowerPercent() return 100 end
 	G.resting, G.combat = hud ~= "fight", false
 elseif group then
+	C_Spell = C_Spell or {}
+	C_Spell.GetSpellTexture = C_Spell.GetSpellTexture or function(id) return id end
+	for _, name in ipairs({ "IsAltKeyDown", "IsControlKeyDown", "IsShiftKeyDown" }) do _G[name] = _G[name] or function() return false end end
 	dofile("tests/lib/units.lua")(G)
 	dofile("tests/lib/group.lua")(G)
 	H.loadModule("KaelUI_Group", M)
@@ -526,6 +529,7 @@ elseif group then
 		RAID_CLASS_COLORS[class] = { r = c[1], g = c[2], b = c[3] }
 	end
 	K:GetDB("Group")[crowd] = group
+	K:GetDB("Group").healers, K:GetDB("Group")[crowd .. "Pets"] = "both", "both"
 	if arg[3] then K:GetDB("Group").partyWay, K:GetDB("Group").raidColumns = arg[3], tonumber(arg[4]) end
 	K:ShowGroupExample(crowd)
 	for _, f in ipairs(W.frames) do -- (the game's pictures aren't here: a colour for each)
@@ -580,11 +584,21 @@ if tab == "welcome" then
 		W.update(0.05)
 	end
 end
+if tab:match("^help-") then -- (help-start, help-where, help-commands, help-news, help-report, help-update)
+	getmetatable(UIParent:CreateFontString()).__index.GetStringHeight = function(own) -- (about: how the words will wrap)
+		local _, letters = (own.text or ""):gsub("[^\128-\191]", "")
+		return letters == 0 and 0 or math.ceil(letters / ((own.width or 700) / (own.font[2] * 0.4))) * own.font[2] * 1.2
+	end
+	local page = tab:match("%-(%a+)$") or "start"
+	K:GetShared("news").seen = nil
+	K:Help(page == "update" and "news" or page, page == "update")
+	root = UIParent
+end
 if not root then K:OpenOptions(tab) end
-local O = tab ~= "welcome" and K.Options or nil
+local O = tab ~= "welcome" and not tab:match("^help-") and K.Options or nil
 if O then -- (the pages of the modules not loaded here: empty, for the chips)
-	local names = { bars = "Action bars", plates = "Nameplates", meter = "Damage and threat", procs = "Procs", group = "Party and raid", clicks = "Healing by click", remind = "Missing buffs", auras = "My buffs",
-		supplies = "Consumables", restock = "Supplies to restock", windows = "Windows", bags = "Bags", mail = "Mail", skins = "The game's windows", chat = "Chat", tips = "Tooltips", qol = "Quality of Life", flight = "Flight", feed = "Loot list", zone = "Zone names", boss = "Bosses", radar = "Totem radar", way = "Quest arrow", books = "Library books" }
+	local names = { bars = "Action bars", plates = "Nameplates", meter = "Damage and threat", procs = "Procs", group = "Party and raid", crew = "Healers and pets", clicks = "Healing by click", remind = "Missing buffs", auras = "My buffs",
+		supplies = "Consumables", restock = "Supplies to restock", windows = "Windows", bags = "Bags", mail = "Mail", skins = "The game's windows", chat = "Chat", tips = "Tooltips", qol = "Quality of Life", flight = "Flight", feed = "Loot list", zone = "Zone names", boss = "Bosses", radar = "Totem radar", way = "Quest arrow", books = "Library books", rares = "Rares" }
 	for _, group in ipairs(O.GROUPS) do
 		for _, own in ipairs(group) do
 			if not O.tabs[own[1]] then O.AddTab(own[1], K.L[names[own[1]]], function(page) page.Refresh = function() end end) end
@@ -680,6 +694,7 @@ if radar then
 	W.update(tonumber(arg[3]) or 5)
 end
 if tab == "book" then K:ShowBookExample() end
+if tab == "rare" then K:ShowRareExample() end
 if tab == "layer" then
 	function GetCursorPosition() return 400, 700 end
 	C_GuildInfo = C_GuildInfo or {}

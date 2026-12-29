@@ -131,6 +131,26 @@ settle()
 check(up() and body:IsShown() and shows == "party3target" and body.alpha > 0.7, "shown once it is defeated")
 W.update(9)
 check(not up() and not body:IsShown(), "both go")
+-- a dungeon: who the boss is stays hidden and no unit is known as a boss, but its look is in our list
+local listed = 0
+for id, look in pairs(Q.BOSS_LOOKS) do
+	listed = listed + 1
+	check(id > 0 and look > 0, "a boss and its look: " .. id)
+end
+check(listed > 250, "the list: " .. listed)
+UnitExists, UnitIsBossMob = function(unit) return unit == "target" end, function() return false end
+UnitIsPlayer = function() return false end
+G.now, shows = G.now + 60, nil
+fire("ENCOUNTER_START", 2915, "Lady Sarevess", 1, 5)
+G.tick()
+check(shows == nil and not body:IsShown(), "nothing to look for during the fight")
+fire("BOSS_KILL", 2915, "Lady Sarevess")
+fire("ENCOUNTER_END", 2915, "Lady Sarevess", 1, 5, 1)
+settle()
+check(up() and body:IsShown() and shows == Q.BOSS_LOOKS[2915] and body.alpha > 0.7, "the boss of a dungeon: " .. tostring(shows))
+W.update(9)
+check(not up() and not body:IsShown(), "both go again")
+UnitExists = function() return false end
 G.now = G.now + 60
 box = { H.secret(1), H.secret(1), H.secret(1), H.secret(1), H.secret(1), H.secret(1) }
 UnitExists = function(unit) return unit == "boss1" end

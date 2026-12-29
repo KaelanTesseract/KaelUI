@@ -59,7 +59,8 @@ function F.NoteSpot(map, ids)
 	return key
 end
 
--- The spots of a map, those close together as one: { key, x, y, seen, own, people, items }; people: how many others told of it.
+-- The spots of a map, those close together as one: { key, x, y, seen, own, people, items, listed }; people: how many others told of it;
+-- listed: in our list (Catches.lua), which knows only the place, not what was caught there.
 function F.Spots(map)
 	local list = {}
 	local function Add(key, from, mark)
@@ -90,11 +91,21 @@ function F.Spots(map)
 	for mark in pairs(F.OthersSpots()) do marks[#marks + 1] = mark end
 	table.sort(marks)
 	for _, mark in ipairs(marks) do All(F.OthersSpots()[mark].maps[map], mark) end
+	for _, key in ipairs(F.PLACES[map] or {}) do
+		local x, y = F.SpotPlace(key)
+		local spot
+		for _, one in ipairs(list) do if Close(one, x, y) then spot = one break end end
+		if spot then
+			spot.listed = true
+		else
+			list[#list + 1] = { key = key, x = x, y = y, seen = 0, own = 0, people = 0, items = {}, marks = {}, listed = true }
+		end
+	end
 	return list
 end
 
--- Sure: caught there oneself, or told by two.
-function F.SpotSure(spot) return spot.own > 0 or spot.people > 1 end
+-- Sure: caught there oneself, in our list, or told by two.
+function F.SpotSure(spot) return spot.own > 0 or spot.listed == true or spot.people > 1 end
 
 -- What others told of a whole map, for the guide: { seen, items }.
 function F.TheirCatches(map)

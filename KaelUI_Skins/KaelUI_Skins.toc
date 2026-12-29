@@ -14,5 +14,6 @@ Walk.lua
 List.lua
 Guests.lua
 Trade.lua
+Refresh.lua
 Menus.lua
 Start.lua

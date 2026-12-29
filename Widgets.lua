@@ -293,6 +293,10 @@ end
 function K:OpenOptions(tab)
 	if LoadOptions() then K.Options.Toggle(tab) end
 end
+-- page: which one; update: what is new since the last time (News.lua)
+function K:Help(page, update)
+	if LoadOptions() then K.Options.ShowHelp(page, update) end
+end
 function K:Welcome()
 	if LoadOptions() then K.Options.ShowWelcome() end
 end

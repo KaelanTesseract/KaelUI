@@ -82,8 +82,9 @@ check(not harm.shown and not harm.on and not help.on, "switched off")
 for _, file in ipairs(H.allFiles()) do
 	-- (Needs.lua and Others.lua, the reminder, read outside fights only and say nothing where they are secret: remind_test, others_test;
 	-- RadarReach.lua goes by buffs coming and going, names only where they are not secret: radar_test;
-	-- Fishing/Gear.lua asks for the fishing food's time, outside fights only and quiet where it is secret: fishing_test)
-	check(file:find("Needs.lua", 1, true) or file:find("Buffs/Others.lua", 1, true) or file:find("RadarReach.lua", 1, true) or file:find("Fishing/Gear.lua", 1, true) or not H.read(H.root .. "/" .. file):find("C_UnitAuras", 1, true), "doesn't read effects itself: " .. file)
+	-- Fishing/Gear.lua asks for the fishing food's time, outside fights only and quiet where it is secret: fishing_test;
+	-- Group/Meals.lua sees who eats or drinks, outside fights only and quiet where it is secret: group_test)
+	check(file:find("Needs.lua", 1, true) or file:find("Buffs/Others.lua", 1, true) or file:find("RadarReach.lua", 1, true) or file:find("Fishing/Gear.lua", 1, true) or file:find("Group/Meals.lua", 1, true) or not H.read(H.root .. "/" .. file):find("C_UnitAuras", 1, true), "doesn't read effects itself: " .. file)
 end
 check(#G.errors == 0, "no errors (" .. table.concat(G.errors, "; ") .. ")")
 G.finish()

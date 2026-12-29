@@ -73,6 +73,16 @@ function K:RegisterCommand(word, help, fn)
 	commands[word] = { help = help, run = fn }
 end
 
+-- { word, help } of each, for the help window
+function K.Commands()
+	local list = {}
+	for i, word in ipairs(commandOrder) do list[i] = { word = word, help = commands[word].help } end
+	return list
+end
+function K.RunCommand(word) Safe(commands[word].run, "") end
+
+K:RegisterCommand("help", "Help: first steps, where to find what, all commands", function() K:Help() end)
+
 SLASH_KAELUI1 = "/kui"
 SlashCmdList.KAELUI = function(message)
 	local word, rest = strtrim(message or ""):match("^(%S*)%s*(.-)$")

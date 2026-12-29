@@ -25,7 +25,7 @@ end
 
 K:RegisterModule("Nameplates", {
 	defaults = { size = 1, line = 2, length = 1, -- (line: its height; the target's is one more)
-		 color = "attitude", effects = true, castbar = true },
+		 color = "attitude", effects = true, castbar = true, friendColor = "class", friendOwn = "7FCCFF" },
 	OnEnable = function()
 		local watch = CreateFrame("Frame")
 		for event in pairs(on) do watch:RegisterEvent(event) end

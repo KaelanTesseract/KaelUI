@@ -277,4 +277,19 @@ check(up(), "always")
 db.on = false
 K:RedrawRadar()
 check(not up(), "off")
+-- What the totems say in the game's other languages (the wording of Mana Spring Totem and Stoneskin Totem).
+for language, said in pairs({
+	frFR = "Agit pendant 2 min. Il rend 4 points de mana toutes les 2 secondes à tous les membres du groupe qui se trouvent dans une zone de 23 mètres.",
+	esES = "Restaura 4 p. de maná a los miembros del grupo que estén en un radio de 23 metros cada 2 segundos. Dura 2 min.",
+	ptBR = "Evoca um Totem por 2 min, que restaura 4 pontos de mana a cada 2 s de todos os integrantes do grupo em um raio de 23 m.",
+	itIT = "Evoca per 2 min ai tuoi piedi un totem che aiuta i membri del gruppo o dell'incursione entro 23 m.",
+	ruRU = "Призывает тотем, который защищает участников группы в радиусе 23 м, уменьшая урон на 4 ед. Время действия – 2 мин.",
+	koKR = "주위 23미터 반경 내에 있는 파티원의 마나를 매 2초마다 4만큼 회복시키게 합니다. 2분 동안 지속됩니다.",
+	zhCN = "召唤一个法力之泉图腾，持续2分钟。它可以为半径23码范围内的小队成员每2秒回复4点法力值。",
+	zhTW = "召喚一個法力之泉圖騰，持續2分鐘。它可以為半徑23碼範圍內的小隊成員每2秒恢復4點法力。",
+}) do
+	words[99] = said
+	local reach, helps, lasts = R.ReadText(99)
+	check(reach == 23 and helps == true and lasts == 120, language .. ": the totem's words " .. tostring(reach) .. " " .. tostring(helps) .. " " .. tostring(lasts))
+end
 G.finish()

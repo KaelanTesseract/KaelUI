@@ -19,6 +19,7 @@ Everyday.lua
 Restock.lua
 Feed.lua
 Zone.lua
+BossLooks.lua
 Boss.lua
 Away.lua
 AwayViews.lua
@@ -32,4 +33,7 @@ WayTrail.lua
 BookList.lua
 Books.lua
 BookPick.lua
+RareList.lua
+Rares.lua
+RareSigns.lua
 Vendor.lua

@@ -1,5 +1,66 @@
 # KaelUI
 
+## 0.1.2
+
+After the update, restart the game once: `/reload` is not enough this time.
+
+### New: rares
+
+Where: Options, Quality of Life, "Rares".
+
+- A rare in sight is told with a sound and a card that shows it in 3D. A sign hops over its head, and the arrow leads you back if you lose sight of it.
+- The list shows the rares with a known place, the nearest first. Click one and the arrow leads you from one of its places to the next.
+- Their places are on the world map too; a click there starts the arrow.
+- KaelUI knows the places of about 60 rares and remembers those you see. With the addon QuestieDB installed there are about 400.
+
+### Fishing
+
+- The world map shows about 100 fishing spots in 18 areas from the start; before, only those you or others had found.
+
+### Group and raid
+
+- The tiles say "Ghost" for those who have released their spirit and "Dead" for those who have not.
+- A sign and a word show who is being summoned, has accepted or has declined. In combat only the sign, so that the health stays readable.
+- The same for eating and drinking, outside of combat.
+- New: a small window with the mana of all healers, for the raid only or for party and raid. It turns yellow below 40 % and red below 20 %, and shows who is drinking or dead.
+- New: the pets of hunters, warlocks or both as tiles of their own; click healing works on them too.
+- Both are off at first. Where: Options, Group and healing, "Healers and pets".
+
+### New: eleven languages
+
+Where: Options, General, "Language". Without a choice KaelUI follows the game.
+
+- New: French, Spanish (Spain and Latin America), Brazilian Portuguese, Italian, Russian, Korean and Chinese (simplified and traditional).
+- Russian, Korean and Chinese are shown in the game's own letters.
+- The translations have not been checked by native speakers yet. If something reads wrong, please report it on GitHub.
+- Searches now find words with capital accented and Russian letters.
+
+### New: help window
+
+Where: `/kui help`, or the button in Options, General.
+
+- First steps, where to find what, every command and where to report a problem.
+- The search looks through all of it, and "Go there" takes you straight to it.
+
+### New: what's new after an update
+
+- After each update a window explains the new features, once. It can be switched off.
+
+### Fixed
+
+- Defeated bosses: in dungeons the boss is shown in 3D now. The game keeps from addons who a boss is, so only the text came.
+- The arrow gave an error every second while it should lead to your own mark on the map ("Your AddOns are experiencing a large number of errors"). It leads there now.
+
+### The game's windows
+
+- The note that the world around you will refresh now has the look of KaelUI.
+
+### Nameplates
+
+Where: Options, Nameplates, "Names of friendly players".
+
+- The names of friendly players can be in their class colour, green, white or a colour of your own.
+
 ## 0.1.1
 
 After the update, restart the game once: `/reload` is not enough this time.
