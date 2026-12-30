@@ -36,6 +36,27 @@ K:GetDB("Style").sizes.number = 40
 K:GetDB("Style").sizes.bar = 10
 K:RefreshStyle()
 check(text.font[2] == 40 and bar.height == 10, "existing pieces follow a change")
+-- Names in other alphabets
+local name = UIParent:CreateFontString()
+name:SetTextColor(0.1, 0.2, 0.3)
+name:SetJustifyH("RIGHT")
+Style.ApplyFont(name, "body")
+local others = name.fontObject.members
+check(others.roman.file:find("Barlow") and others.russian.file == "Fonts\\ARIALN.TTF" and others.korean.file:find("2002") and others.simplifiedchinese.file:find("ARKai"), "other alphabets come in letters that have them")
+check(name.textColor[1] == 0.1 and name.justifyH == "RIGHT", "colour and place stay")
+local made = G.W.families
+Style.ApplyFont(name, "body")
+Style.ApplyFont(UIParent:CreateFontString(), "body")
+check(G.W.families == made, "a family is made once")
+name:SetFont("GAME", 20, "")
+Style.ApplyFont(name, "body")
+check(name.font[1]:find("Barlow"), "ours again after the game's")
+local frame = { MakeFontObjectCustom = function() end, GetIndentedWordWrap = function() return true end, GetSpacing = function() return 2 end, GetJustifyH = function() return "LEFT" end,
+	SetFontObject = function(f, font) f.fontObject = font end, SetFont = function() error("not here") end, SetShadowOffset = function() error("not here") end }
+Style.ApplyFont(frame, "body")
+local cyr = frame.fontObject.members.russian
+check(cyr.JustifyH[1] == "LEFT" and cyr.IndentedWordWrap[1] == true and cyr.Spacing[1] == 2 and cyr.ShadowColor[4] == 0.9, "a chat window's lines keep their look in every alphabet")
+
 for _, file in ipairs({ "BarlowCondensed-Regular.ttf", "BarlowCondensed-Medium.ttf", "OFL.txt" }) do
 	local f = io.open(H.root .. "/media/fonts/" .. file, "rb")
 	check(f ~= nil, "shipped: " .. file)

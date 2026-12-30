@@ -4,6 +4,13 @@
 local K = KaelUI
 
 K.NEWS = {
+	{ version = "0.1.4",
+		{ "Ankh", "A small picture shows how long until Reincarnation is ready again and how many ankhs you have left. For shamans.", tab = "radar" },
+		{ "Resurrections in the raid", "The raid tiles now show at once when somebody is being resurrected, and when the resurrection only waits for a yes.", tab = "group" },
+		{ "The auction house reads all prices", "Every time you open the auction house a full scan starts by itself, so the prices are fresh. You can turn it off.", tab = "windows" },
+		{ "Craftman's Helper", "With this addon installed, its writs get a page in the auction house, its windows our looks, and it uses our prices.", tab = "windows" },
+		{ "Who won the roll", "After you choose, the card stays until the roll is over. Then it shows for a few seconds who got the thing and with what number. A right click closes it sooner.", tab = "windows" },
+	},
 	{ version = "0.1.3",
 		{ "The cheapest way to level a profession", "Open your professions and click \"Cheapest way to level\", or type /kui plan. From the prices you saw last it works out which recipes to make, what to buy and where to learn them. You choose whether what you make is disenchanted, goes to the vendor or to the auction house." },
 		{ "Favorites at the auction house", "Right click a thing in the auction house and it is on your list, under \"Favorites\". There you see what it costs now, click it and buy it. The list is the same for all your characters.", tab = "windows" },

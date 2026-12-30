@@ -86,11 +86,16 @@ local function Quest(id, seen)
 	return { key = "quest" .. id, quest = id, name = C_QuestLog.GetTitleForQuestID(id) or "", cont = place.cont, n = place.n, w = place.w, step = step }
 end
 
+local named -- the last place another addon marked, and what it calls it
+function K:NameMark(map, x, y, name) named = name and { map = map, x = x, y = y, name = name } or nil end
+
 local function Mark()
 	local point = C_Map.HasUserWaypoint() and C_Map.GetUserWaypoint()
 	local spot = point and Spot(point.uiMapID, point.position.x, point.position.y) -- (this position comes from the game without GetXY)
 	if not spot then return end
-	spot.key, spot.name = ("mark %d %d"):format(spot.n, spot.w), K.L["Your mark"]
+	local x, y = point.position.x, point.position.y
+	local known = named and named.map == point.uiMapID and math.abs(named.x - x) < 0.001 and math.abs(named.y - y) < 0.001
+	spot.key, spot.name = ("mark %d %d"):format(spot.n, spot.w), known and named.name or K.L["Your mark"]
 	return spot
 end
 

@@ -1,5 +1,45 @@
 # KaelUI
 
+## 0.1.4
+
+Please restart the game once after this update: `/reload` is not enough, because there are new files.
+
+### New: the ankh, for shamans
+
+- A small picture shows how long until Reincarnation is ready again, and how many ankhs you have left (red when there is none). Move it with `/kui move`; settings, the page of your class: always, only while it isn't ready, or not at all.
+
+### New: a full scan at every visit
+
+- Opening the auction house starts a full scan by itself, so prices are fresh. A search of your own breaks it off; it starts again when you go to "Sell" or "My auctions". Settings, "Windows": "Auto full scan".
+
+### New: what making it yourself saves
+
+- Auction house, "Favorites": where making a thing is cheaper than buying it, the list and the materials now say how much you save on each one.
+
+### New: who won the roll
+
+- After you choose need, greed or pass, the card stays until the roll is over. Then it shows for eight seconds who got the thing, with what number, and your own.
+- A right click closes a card you have already decided on.
+
+### New: together with Craftman's Helper
+
+If you also have the addon [Craftman's Helper](https://www.curseforge.com/wow/addons/craftmans-writ-helper) by Emsw0rth (it helps with the Craftsman's Writs), the two now work as one:
+
+- The auction house has a page "Writs" with its lists. A click there searches in our window.
+- It uses the prices of our full scan where they are newer than its own.
+- Its windows, the list of the next stops and its tutorial have the looks of KaelUI.
+- Our arrow leads to the next stop of its route and names it.
+- The professions window has a button "Writs" that opens it.
+
+Settings: "Windows" joins the two or not, "The game's windows" switches the looks.
+
+### Fixed
+
+- Letters: tabs, buttons, lists and texts in the chat and in the game's windows no longer fall back to the game's letters, neither after a click nor by themselves.
+- Raid: that somebody is being resurrected shows at once, also when the game reports it under another name or doesn't report the cast ("Rez", then "Rezzed").
+- Names in Cyrillic, Korean and Chinese letters no longer show as empty boxes: on nameplates, tooltips, in chat, groups, meters and our windows.
+- Auction house: "cheaper to make" no longer covers the price, and the offers are always listed from the cheapest up.
+
 ## 0.1.3
 
 After the update, restart the game once: `/reload` is not enough this time.

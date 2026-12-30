@@ -26,6 +26,7 @@ M.LIST = {
 		"CalendarMassInviteFrame", "CalendarEventPickerFrame", "CalendarTexturePickerFrame", "TimeManagerFrame", "StopwatchFrame" },
 	{ "books", "Books and letters", "ItemTextFrame", "GroupLootHistoryFrame" },
 	{ "guests", "Small windows of other addons" }, -- (Guests.lua finds them)
+	{ "writs", "Craftman's Helper" }, -- (Writs.lua)
 }
 
 -- Windows without a ground of ours (they are smaller than their frame says).

@@ -5,7 +5,7 @@ local K = KaelUI
 local UI, Style = K.UI, K.Style
 
 M.own = setmetatable({}, { __mode = "k" }) -- (pictures of ours: never touched by the walk)
-local painted, fonts = {}, {}
+local painted, fonts, ours = {}, {}, {} -- (ours: [font] = true)
 
 local function Add(frame, layer, sub, shape, color, alpha)
 	local texture = UI.Shape(frame, layer, shape)
@@ -24,6 +24,7 @@ local function ButtonFont(size, color)
 	local key = "KaelUISkin" .. color .. size
 	if not fonts[key] then
 		fonts[key] = { CreateFont(key), size, color }
+		ours[fonts[key][1]] = true
 		M.DressFont(fonts[key])
 	end
 	return fonts[key][1]
@@ -34,15 +35,79 @@ function M.DressFont(font)
 	font[1]:SetTextColor(r, g, b, font[4] or 1)
 end
 
+-- The game (and AceGUI) gives a button its own fonts again now and then: a tab each time it is chosen. So ours follow at once. A grey
+-- one says that it can't be clicked, and stays grey.
+local STATES = { "Normal", "Highlight", "Disabled" }
+local kept = setmetatable({}, { __mode = "k" }) -- [button] = { size = , [state] = colour }
+local listening = setmetatable({}, { __mode = "k" })
+local function Grey(font)
+	if type(font) == "string" then font = _G[font] end
+	if type(font) ~= "table" or not font.GetTextColor then return false end
+	local r, g, b = font:GetTextColor()
+	return not issecretvalue(r) and type(r) == "number" and math.max(r, g, b) < 0.65
+end
+local function Give(button, state, font)
+	local own = kept[button]
+	if not own then return end
+	local color = state == "Disabled" and font and Grey(font) and "muted" or own[state]
+	button["Set" .. state .. "FontObject"](button, ButtonFont(own.size, color))
+end
+
 local function Words(button, plain, off)
 	local text = button:GetFontString()
 	if not text then return end
 	local _, size = text:GetFont()
-	size = type(size) == "number" and size > 5 and size or 13
-	button:SetNormalFontObject(ButtonFont(size, plain))
-	button:SetHighlightFontObject(ButtonFont(size, "highlight"))
-	button:SetDisabledFontObject(ButtonFont(size, off))
+	kept[button] = { size = type(size) == "number" and size > 5 and size or 13, Normal = plain, Highlight = "highlight", Disabled = off }
+	for _, state in ipairs(STATES) do Give(button, state) end
+	if listening[button] then return end
+	listening[button] = true
+	for _, state in ipairs(STATES) do
+		hooksecurefunc(button, "Set" .. state .. "FontObject", function(_, font)
+			if kept[button] and not ours[font] then Give(button, state, font) end
+		end)
+	end
 end
+
+M.ButtonWords = Words
+
+-- A colour of the game's as we show it: dark words (made for parchment) and golden ones turn light; every other colour means something.
+function M.Lighter(r, g, b)
+	local dark = r * 0.3 + g * 0.59 + b * 0.11 < 0.36 and math.max(r, g, b) - math.min(r, g, b) < 0.45
+	local gold = r > 0.9 and g > 0.7 and g < 0.9 and b < 0.2
+	if dark or gold then return Style.Color("ink") end
+end
+
+-- A line or button without a piece of ours that changes its font under the mouse: each of its fonts gets our letters, in its own size and
+-- colour, and so does one the game gives later.
+local twins = setmetatable({}, { __mode = "k" })
+local function Twin(button, state, font)
+	if type(font) == "string" then font = _G[font] end
+	if kept[button] or type(font) ~= "table" or not font.GetTextColor then return end
+	local r, g, b = font:GetTextColor()
+	if issecretvalue(r) or type(r) ~= "number" then return end
+	if M.Lighter(r, g, b) and not (state == "Disabled" and r == g and g == b) then r, g, b = Style.Color("ink") end -- (grey: can't be clicked)
+	local own = Style.Twin(font, r, g, b)
+	if own and own ~= font then button["Set" .. state .. "FontObject"](button, own) end
+end
+function M.TwinWords(button)
+	local label = button:GetFontString()
+	if not label or kept[button] then return end
+	local normal = button:GetNormalFontObject()
+	local r, g, b, a = label:GetTextColor()
+	local own = issecretvalue(r) -- (a colour that isn't its font's, as a friend's class)
+	if not own and normal and normal.GetTextColor then
+		local r2, g2, b2 = normal:GetTextColor()
+		own = not issecretvalue(r2) and type(r) == "number" and type(r2) == "number" and math.abs(r - r2) + math.abs(g - g2) + math.abs(b - b2) > 0.02
+	end
+	for _, state in ipairs(STATES) do Twin(button, state, button["Get" .. state .. "FontObject"](button)) end
+	if own then label:SetTextColor(r, g, b, a) end
+	if twins[button] then return end
+	twins[button] = true
+	for _, state in ipairs(STATES) do
+		hooksecurefunc(button, "Set" .. state .. "FontObject", function(_, font) K.Safe(Twin, button, state, font) end)
+	end
+end
+function M.FreeWords(button) kept[button] = nil end -- (its fonts are the owner's again)
 
 local Piece = {}
 M.Piece = Piece

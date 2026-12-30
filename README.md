@@ -32,6 +32,15 @@ Get KaelUI from [CurseForge](https://www.curseforge.com/wow/addons/kaelui), with
 By hand: unpack the zip into `World of Warcraft\_forever_\Interface\AddOns`: all folders that begin with `KaelUI`, side by side. Restart the game. At the
 first start KaelUI asks a few questions. Switch off other addons that do the same (unit frames, bags, action bars).
 
+## Recommended addons
+
+KaelUI works without them; if they are installed, it works together with them.
+
+- [Craftman's Helper](https://www.curseforge.com/wow/addons/craftmans-writ-helper): helps with the Craftsman's Writs: which are done, what to buy, the best route. KaelUI gives its lists a page in the auction house, its windows the same looks, and leads you along its route with the arrow. It uses the prices of KaelUI's full scan.
+- [QuestieDB](https://www.curseforge.com/wow/addons/questiedb): a collection of places. With it KaelUI knows where about 400 rares can stand, instead of about 60.
+- [Glowey's Recipes](https://www.curseforge.com/wow/addons/daylight-recipes): with its recipe data the professions window can say where to get the recipes you don't have yet.
+- [JiberishUI Icons](https://www.curseforge.com/wow/addons/jiberish-fabled-icons): other pictures for the classes. You choose them in the settings of KaelUI.
+
 ## Using it
 
 | Command | |

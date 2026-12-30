@@ -30,6 +30,7 @@ end
 function M.Take()
 	local db = M.DB()
 	M.TakeGuests()
+	K.Safe(M.TakeWrits)
 	M.TakeMenus()
 	for _, window in ipairs(M.LIST) do
 		for i = 3, #window do

@@ -34,11 +34,16 @@ tab2.glow:Show()
 check(tab2.glow.texture:find("dot"), "new whispers are a dot")
 FCFTab_UpdateColors(tab1, true)
 FCFTab_UpdateColors(tab2, false)
+for _, tab in ipairs({ tab1, tab2 }) do
+	check(tab:GetNormalFontObject():GetFont() == K.Style.File("chat") and tab:GetNormalFontObject() == tab.Text:GetFontObject(), "a tab has our letters as its own, so it can't fall back to the game's")
+end
 check(tab1.Text.textColor[1] > 0.9 and tab2.Text.textColor[1] < 0.7, "the open tab is bright, the others quiet")
 one.font = { "x", 5 }
 W.fireEvent("UPDATE_CHAT_WINDOWS")
 G.tick()
 check(one.font[2] == size, "our size comes back after the game sets its own")
+FCF_SetChatWindowFontSize(nil, ChatFrame1, 18)
+check(ChatFrame1.font[1] == K.Style.File("chat"), "another size chosen in the chat's menu doesn't take our letters away")
 K:GetDB("Chat").scale = 1.5
 K:RefreshStyle()
 check(math.abs(one.font[2] - size * 1.5) < 1e-6, "the text size can be changed")

@@ -130,7 +130,7 @@ end
 function H.unexpectedGlobals()
 	local found = {}
 	for name, file in pairs(H.addonGlobals) do
-		if not ALLOWED_GLOBALS[name] and not tostring(name):find("^KaelUISkin%a+%d+$") then found[#found + 1] = tostring(name) .. " (" .. file .. ")" end
+		if not ALLOWED_GLOBALS[name] and not tostring(name):find("^KaelUISkin%a+%d+$") and not tostring(name):find("^KaelUIFont%d+$") then found[#found + 1] = tostring(name) .. " (" .. file .. ")" end
 	end
 	table.sort(found)
 	return found

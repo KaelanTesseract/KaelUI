@@ -24,6 +24,7 @@ function Region:SetWidth(w) self.width = w end
 function Region:SetHeight(h) self.height = h end
 function Region:GetWidth() return self.width or 0 end
 function Region:GetHeight() return self.height or 0 end
+function Region:GetAlpha() return self.alpha or 1 end
 function Region:SetAlpha(a) self.alpha = a end
 function Region:SetParent(parent) self.parent = parent end
 function Region:IsShown() return self.shown end
@@ -103,6 +104,7 @@ function Texture:SetTexCoord(...) self.texCoord = { ... } end
 function Texture:SetBlendMode(m) self.blend = m end
 function Texture:GetTextureFileID() return type(self.texture) == "number" and self.texture or nil end
 function Texture:SetDesaturated(v) self.desaturated = v end
+function Texture:IsDesaturated() return self.desaturated and true or false end
 function Texture:SetVertexColor(r, g, b, a)
 	assert(a == nil or tonumber(a) or type(a) == "table", "SetVertexColor: the alpha must be a number")
 	self.vertexColor = { r, g, b, a }
@@ -150,6 +152,22 @@ function FontString:GetFont() local f = self.font or { "FRIZQT", 12, "" } return
 function FontString:GetTextColor() local c = self.textColor or { 1, 1, 1 } return c[1], c[2], c[3], c[4] or 1 end
 function FontString:SetShadowOffset() end
 function FontString:SetShadowColor() end
+function FontString:GetShadowOffset() return 1, -1 end
+function FontString:GetShadowColor() return 0, 0, 0, 1 end
+function FontString:GetJustifyH() return self.justifyH or "CENTER" end
+function FontString:GetJustifyV() return self.justifyV or "MIDDLE" end
+function FontString:GetSpacing() return self.spacing or 0 end
+function FontString:SetSpacing(v) self.spacing = v end
+function FontString:SetFontObject(font) -- (as in the game: it brings its colour and place along, and the same one again changes nothing)
+	if self.fontObject == font then return end
+	self.fontObject = font
+	if type(font) == "table" and font.members then
+		self.font, self.textColor, self.justifyH = { font.members.roman.file, font.members.roman.height, font.members.roman.flags }, nil, nil
+	elseif type(font) == "table" and rawget(font, "GetFont") and rawget(font, "GetTextColor") then
+		self.font, self.textColor, self.justifyH = { font:GetFont() }, { font:GetTextColor() }, nil
+	end
+end
+function FontString:GetFontObject() return self.fontObject end
 
 local Frame = setmetatable({}, { __index = Region })
 function Frame:SetScript(k, fn) self.scripts[k] = fn end
@@ -274,10 +292,12 @@ function Button:SetHighlightTexture(t) self.highlight = t end
 for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do Button[get] = function() end end
 function Button:SetEnabled(v) self.enabled = not not v end
 function Button:GetFontString() return self.fontString end
-function Button:SetNormalFontObject(f) assert(f.SetFont); self.normalFont = f end
-function Button:SetHighlightFontObject(f) assert(f.SetFont); self.highlightFont = f end
-function Button:SetDisabledFontObject(f) assert(f.SetFont); self.disabledFont = f end
+function Button:SetNormalFontObject(f) assert(f.SetFont or f.members); self.normalFont = f end
+function Button:SetHighlightFontObject(f) assert(f.SetFont or f.members); self.highlightFont = f end
+function Button:SetDisabledFontObject(f) assert(f.SetFont or f.members); self.disabledFont = f end
 function Button:GetHighlightFontObject() return self.highlightFont end
+function Button:GetNormalFontObject() return self.normalFont end
+function Button:GetDisabledFontObject() return self.disabledFont end
 function Button:Enable() self.enabled = true end
 function Button:Disable() self.enabled = false end
 function Button:IsEnabled() return self.enabled end
@@ -311,6 +331,9 @@ function EditBox:SetTextInsets() end
 function EditBox:SetFont(path, size) self.font = { path, size }; return true end
 function EditBox:SetShadowOffset() end
 function EditBox:SetShadowColor() end
+for _, name in ipairs({ "GetFont", "GetTextColor", "GetShadowOffset", "GetShadowColor", "GetJustifyH", "GetJustifyV", "SetJustifyH", "SetJustifyV", "GetSpacing", "SetSpacing", "SetFontObject", "GetFontObject" }) do
+	EditBox[name] = EditBox[name] or FontString[name]
+end
 function EditBox:SetTextColor(r, g, b) self.textColor = { r, g, b } end
 function EditBox:GetText() return self.text or "" end
 function EditBox:SetAutoFocus(v) self.autoFocus = v end -- on unless turned off, as CreateFrame makes them
@@ -495,6 +518,26 @@ end
 function W.install(w)
 	world = w
 	CreateFrame = W.CreateFrame
+	STANDARD_TEXT_FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+	GameFontNormal = GameFontNormal or { GetFont = function() return "FRIZQT", 12, "" end }
+	W.families = 0
+	function CreateFontFamily(name, members)
+		local family = { members = {} }
+		for _, own in ipairs(members) do
+			assert(own.file and own.height > 0 and type(own.flags) == "string")
+			local font = { file = own.file, height = own.height, flags = own.flags }
+			for _, set in ipairs({ "ShadowOffset", "ShadowColor", "IndentedWordWrap", "Spacing", "JustifyH", "TextColor" }) do font["Set" .. set] = function(f, ...) f[set] = { ... } end end
+			family.members[own.alphabet] = font
+		end
+		for _, alphabet in ipairs({ "roman", "korean", "simplifiedchinese", "traditionalchinese", "russian" }) do assert(family.members[alphabet], "no letters for " .. alphabet) end
+		function family:GetFontObjectForAlphabet(alphabet) return self.members[alphabet] end
+		function family:GetFont() local own = self.members.roman return own.file, own.height, own.flags end
+		function family:GetTextColor() return unpack(self.members.roman.TextColor or { 1, 1, 1 }) end
+		function family:GetJustifyH() return (self.members.roman.JustifyH or { "CENTER" })[1] end
+		W.families = W.families + 1
+		_G[name] = family
+		return family
+	end
 end
 
 return W

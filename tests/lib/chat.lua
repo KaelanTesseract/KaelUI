@@ -60,6 +60,8 @@ return function(G)
 		frame.editBox = box
 		local tab = W.CreateFrame("Button", name .. "Tab", UIParent)
 		tab.Text = tab:CreateFontString()
+		tab.fontString = tab.Text
+		tab:SetNormalFontObject({ SetFont = function() end, GetFont = function() return "Fonts\\FRIZQT__.TTF", 10, "" end }) -- (as in ChatTabTemplate)
 		tab.Middle, tab.ActiveMiddle, tab.glow = Art(tab), Art(tab), Art(tab)
 		table.insert(CHAT_FRAMES, name)
 		return frame, tab
@@ -73,6 +75,7 @@ return function(G)
 	dock:SetSize(480, 26)
 	function dock:GetLeft() return 8 end
 	function dock:GetTop() return 260 end
+	function FCF_SetChatWindowFontSize(_, frame, size) frame:SetFont("Fonts\\FRIZQT__.TTF", size, "") end
 	function FCFDock_UpdateTabs()
 		for _, frame in ipairs(dock.DOCKED_CHAT_FRAMES) do
 			local tab = _G[frame.name .. "Tab"]

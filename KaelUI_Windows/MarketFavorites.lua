@@ -58,9 +58,11 @@ function M.Favorites()
 	return list
 end
 
--- What they cost now. The first time the game's own list comes before it. (A full scan is not broken off for it.)
+-- What they cost now. The first time the game's own list comes before it. (A full scan is not broken off for it, they are asked for after it.)
+local later = false
 function M.AskFavorites()
-	if M.Scanned() then return end
+	later = M.Scanned() ~= nil
+	if later then return end
 	local game = not Taken()
 	local keys = {}
 	for i, own in ipairs(Shared().list) do keys[i] = C_AuctionHouse.MakeItemKey(own.item, own.level, own.suffix) end
@@ -92,4 +94,6 @@ function M.FavoritesFound()
 	return true
 end
 
-function M.ForgetFavoritePrices() prices, asked, M.browsing = {}, false, nil end
+function M.FavoritesAfterScan() if later then M.AskFavorites() end end
+
+function M.ForgetFavoritePrices() later, prices, asked, M.browsing = false, {}, false, nil end

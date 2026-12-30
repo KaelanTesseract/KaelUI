@@ -109,10 +109,117 @@ function Style.HealthCurve()
 	return curve
 end
 
+-- ---- letters of other alphabets -------------------------------------------------------------------------------------
+-- Players write their names in Cyrillic, Korean or Chinese too, whatever our letters can do. A font family says which file writes which
+-- alphabet, and the game chooses by the text, even by a secret one. It never lets go of a family: each is made once, sizes in steps.
+local OTHERS = { korean = "Fonts\\2002.TTF", simplifiedchinese = "Fonts\\ARKai_T.TTF", traditionalchinese = "Fonts\\blei00d.TTF", russian = "Fonts\\ARIALN.TTF" }
+local ALPHABET = { ruRU = "russian", koKR = "korean", zhCN = "simplifiedchinese", zhTW = "traditionalchinese" }
+local families, count = {}, 0
+local given = setmetatable({}, { __mode = "k" }) -- [text] = the family it got
+local there, probe = {}, nil -- [file] = whether the game can read it
+
+local function There(file)
+	if there[file] == nil then
+		probe = probe or UIParent:CreateFontString()
+		there[file] = probe:SetFont(file, 12, "") ~= false
+	end
+	return there[file]
+end
+
+local function Plain(file) return type(file) == "string" and file:gsub("/", "\\"):lower() or "" end
+
+-- look: what a chat window keeps in its font and not in its lines, { alpha of the shadow, indent, spacing, justify }; a button's font has
+-- its colour too, { ..., "r g b" }.
+local function Family(file, size, flags, look)
+	local own = ALPHABET[K:Language()] or ALPHABET[GetLocale()]
+	local key = table.concat({ file, size, flags, own or "" }, "|") .. (look and "|" .. table.concat({ look[1], tostring(look[2]), look[3], look[4], look[5] }, "|") or "")
+	local family = families[key]
+	if family then return family end
+	local members, files = { { alphabet = "roman", file = file, height = size, flags = flags } }, { [Plain(file)] = true }
+	for alphabet, other in pairs(OTHERS) do
+		other = alphabet == own and file or other
+		members[#members + 1], files[Plain(other)] = { alphabet = alphabet, file = other, height = size, flags = flags }, true
+	end
+	count = count + 1
+	family = { font = CreateFontFamily("KaelUIFont" .. count, members), files = files, size = size }
+	families[key] = family
+	if look then
+		for _, member in ipairs(members) do
+			local font = family.font:GetFontObjectForAlphabet(member.alphabet)
+			font:SetShadowOffset(1, -1)
+			font:SetShadowColor(0, 0, 0, look[1])
+			font:SetIndentedWordWrap(look[2])
+			font:SetSpacing(look[3])
+			font:SetJustifyH(look[4])
+			if look[5] then
+				local r, g, b = look[5]:match("(%S+) (%S+) (%S+)")
+				font:SetTextColor(tonumber(r), tonumber(g), tonumber(b))
+			end
+		end
+	end
+	return family
+end
+
+-- Our letters in place of a font object of the game's, in its size and with this colour. The same one again if it has them already;
+-- nil: it can't be done.
+function Style.Twin(font, r, g, b)
+	local file, size, flags = font:GetFont()
+	local ours = Style.File("text")
+	if file == ours then return font end
+	if not CreateFontFamily or type(size) ~= "number" or size <= 0 or not There(ours) then return end
+	local side = font.GetJustifyH and font:GetJustifyH() or "CENTER"
+	return Family(ours, math.floor(size * 20 + 0.5) / 20, flags or "", { 0.9, false, 0, side, ("%.2f %.2f %.2f"):format(r, g, b) }).font
+end
+
+-- A button of the game's has a font for its label and gives it back whenever it likes (shown, clicked). So ours becomes the button's own.
+local labels = setmetatable({}, { __mode = "k" }) -- [text] = the font its button had
+local function Button(text)
+	local button = text.GetParent and text.GetObjectType and text:GetObjectType() == "FontString" and text:GetParent()
+	if button and button.GetFontString and button.GetNormalFontObject and button:GetFontString() == text then return button, button:GetNormalFontObject() end
+end
+
+-- Gives a text (a field, a chat window, a font) these letters; false: the game can't read the file. use: the widget's own methods, where
+-- the game has put others in their place.
+local function Letter(text, file, size, flags, alpha, use)
+	use = use or text
+	if not CreateFontFamily or not use.SetFontObject or use.CopyFontObject then return use.SetFont(text, file, size, flags) end -- (a font: numbers and the game's own words)
+	if not There(file) then return false end
+	size = math.floor(size * 20 + 0.5) / 20
+	if text.MakeFontObjectCustom then -- (a chat window: any change of its own would make it a font without the other alphabets)
+		text:SetFontObject(Family(file, size, flags, { alpha, text:GetIndentedWordWrap() and true or false, text:GetSpacing() or 0, text:GetJustifyH() or "LEFT" }).font)
+		return true
+	end
+	local family = Family(file, size, flags)
+	local again = given[text] == family
+	if again then
+		local now, height = use.GetFont(text)
+		if family.files[Plain(now)] and type(height) == "number" and math.abs(height - size) < 0.2 then return true end
+	end
+	-- A font object brings its colour, shadow and place along: they stay what they were.
+	local r, g, b, a = use.GetTextColor(text)
+	local x, y = use.GetShadowOffset(text)
+	local sr, sg, sb, sa = use.GetShadowColor(text)
+	local across, down, spacing = use.GetJustifyH(text), use.GetJustifyV(text), use.GetSpacing(text)
+	if again then use.SetFontObject(text, GameFontNormal) end -- (somebody gave it a font since, and the same family once more would not undo that)
+	local button, own = Button(text)
+	if own and own ~= family.font then
+		labels[text] = labels[text] or own
+		button:SetNormalFontObject(family.font)
+	end
+	use.SetFontObject(text, family.font)
+	given[text] = family
+	if issecretvalue(r) or r then use.SetTextColor(text, r, g, b, a) end
+	if not issecretvalue(x) and x then use.SetShadowOffset(text, x, y) end
+	if not issecretvalue(sr) and sr then use.SetShadowColor(text, sr, sg, sb, sa) end
+	if across then use.SetJustifyH(text, across) end
+	if down then use.SetJustifyV(text, down) end
+	if spacing then use.SetSpacing(text, spacing) end
+	return true
+end
+
 -- Our letters for words (or a font) of the game's, in the size they have.
-function Style.Face(text, size, flags, Set) -- (Set: the widget's own method, where the game has put another in its place)
-	Set = Set or text.SetFont
-	if Set(text, Style.File("text"), size, flags or "") == false then Set(text, STANDARD_TEXT_FONT, size, flags or "") end
+function Style.Face(text, size, flags, use)
+	if Letter(text, Style.File("text"), size, flags or "", 0.9, use) == false then Letter(text, STANDARD_TEXT_FONT, size, flags or "", 0.9, use) end
 end
 
 -- A colour chosen in the game's picker; nil gives the one it comes with.
@@ -125,16 +232,23 @@ end
 function Style.ApplyFont(text, key, scale, weight)
 	local size = Style.Size(key) * (scale or 1)
 	-- (only false is a refusal: the chat's message windows answer nothing)
-	if text:SetFont(Style.File(key, weight), size, "") == false then
-		text:SetFont(STANDARD_TEXT_FONT, size, "")
-	end
+	local alpha = weight and 0.45 or 0.9
+	if Letter(text, Style.File(key, weight), size, "", alpha) == false then Letter(text, STANDARD_TEXT_FONT, size, "", alpha) end
+	if text.MakeFontObjectCustom and CreateFontFamily then return end
 	text:SetShadowOffset(1, -1)
-	text:SetShadowColor(0, 0, 0, weight and 0.45 or 0.9)
+	text:SetShadowColor(0, 0, 0, alpha)
 end
 
 -- Gives a text of the game's its own font back. (Its font object alone would not undo a font once set.)
 function Style.FontBack(text, font)
+	local ours = given[text]
+	given[text] = nil
+	if labels[text] then
+		Button(text):SetNormalFontObject(labels[text])
+		labels[text] = nil
+	end
 	text:SetFontObject(font)
+	if ours and ours.font ~= font then return end -- (another object does undo it, and the game's knows the other alphabets)
 	local file, size, flags = font:GetFont()
 	if file then text:SetFont(file, size, flags) end
 end

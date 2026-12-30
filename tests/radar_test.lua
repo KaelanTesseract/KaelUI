@@ -34,6 +34,9 @@ C_UnitAuras.GetAuraDataByAuraInstanceID = function(_, id)
 	if fight then return { name = S(own.name), expirationTime = S(own.ends) } end
 	return { name = own.name, expirationTime = own.ends }
 end
+C_Spell.GetSpellCooldown = C_Spell.GetSpellCooldown or function() end
+C_SpellBook = C_SpellBook or {}
+C_SpellBook.IsSpellKnown = function() return false end
 H.loadModule("KaelUI_QoL", Q)
 G.facing, G.now = 0, 100
 G.start({ version = 1 })

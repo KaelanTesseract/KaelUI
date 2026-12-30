@@ -25,6 +25,7 @@ Away.lua
 AwayViews.lua
 RadarReach.lua
 Radar.lua
+Ankh.lua
 Way.lua
 WayFind.lua
 WayRoute.lua

@@ -13,6 +13,8 @@ Pieces.lua
 Walk.lua
 List.lua
 Guests.lua
+Ace.lua
+Writs.lua
 Trade.lua
 Refresh.lua
 Menus.lua

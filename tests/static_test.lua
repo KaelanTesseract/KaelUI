@@ -60,6 +60,7 @@ end
 -- else read as a global is a mistake (a local renamed or left in another file).
 local KNOWN = {}
 for name in ([[
+	CraftmansHelper CraftmansHelperTutorialCard LibStub
 	IsInGuild IsInInstance GetPlayerFacing LOCKED strsplit LE_PARTY_CATEGORY_HOME
 	GetBindingText INVSLOT_MAINHAND INVSLOT_OFFHAND IsFishingLoot IsSwimming SetOverrideBinding
 	AcceptGroup UnitIsGhost C_DeathInfo AcceptResurrect CancelDuel GetCorpseRecoveryDelay StaticPopup_Visible WillAcceptInviteRemoveQueues GetGuildRosterInfo GetNumGuildMembers
@@ -77,7 +78,7 @@ for name in ([[
 	MinimapCompassTextureUnderlay MinimapZoneText NUM_BAG_SLOTS OBJECTIVE_TRACKER_COLOR ObjectiveTrackerFrame ObjectiveTrackerHeaderFont
 	ObjectiveTrackerLineFont ObjectiveTrackerManager TimeManagerClockButton TimeManagerClockTicker C_Container GameTooltip
 	MultiCastActionBarFrame MultiCastFlyoutFrame MultiCastFlyoutFrameCloseButton MultiCastFlyoutFrameOpenButton
-	MultiCastRecallSpellButton MultiCastSummonSpellButton BagsBar MainActionBar C_EditMode CopyTable CreateFont EditModeManagerFrame EditModePresetLayoutManager GetActionBarToggles
+	MultiCastRecallSpellButton MultiCastSummonSpellButton BagsBar MainActionBar C_EditMode CopyTable CreateFont CreateFontFamily GameFontNormal EditModeManagerFrame EditModePresetLayoutManager GetActionBarToggles
 	MainMenuBarBackpackButton MicroMenu QuickKeybindFrame SetActionBarToggles SpellFlyout
 	DBM UnitIsBossMob AbbreviateNumbers C_DamageMeter GetNumGroupMembers IsInGroup IsInRaid MicroMenuContainer UnitCanAttack UnitDetailedThreatSituation UnitGroupRolesAssigned UnitIsUnit
 	PanelTemplates_GetSelectedTab FriendsFrame CommunitiesFrame GuildMicroButton IsInGuild GetGuildInfo QueryGuildNews GetNumGuildNews Ambiguate C_Club C_GuildInfo C_ChatInfo C_CreatureInfo C_PartyInfo GetRealZoneText

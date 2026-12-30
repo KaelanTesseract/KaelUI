@@ -16,7 +16,7 @@ return function(G)
 				_G[name .. side .. n] = text
 				text.fontObject = text.fontObject or (n == 1 and GameTooltipHeaderText or GameTooltipText)
 				text.GetFontObject = function() return text.fontObject end
-				text.SetFontObject = function(_, font) text.fontObject, text.given = font, font end -- (as in the game: the same font again undoes no SetFont)
+				text.SetFontObject = function(_, font) text.given = font if text.fontObject ~= font then text.fontObject, text.font = font, { font:GetFont() } end end -- (as in the game: the same font again undoes no SetFont)
 				text.GetLineHeight = function() return 14 end
 				text:SetText(side == "TextLeft" and left or right or "")
 			end

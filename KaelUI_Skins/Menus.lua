@@ -37,7 +37,7 @@ end
 
 local function Words(text)
 	local file, size, flags = plain.GetFont(text)
-	if file ~= Style.File("text") and type(size) == "number" and size > 5 then Style.Face(text, size, flags, plain.SetFont) end
+	if file ~= Style.File("text") and type(size) == "number" and size > 5 then Style.Face(text, size, flags, plain) end
 	local r, g, b = plain.GetTextColor(text)
 	if issecretvalue(r) then return end
 	if r > 0.9 and g > 0.7 and g < 0.9 and b < 0.2 then -- (gold: a heading)

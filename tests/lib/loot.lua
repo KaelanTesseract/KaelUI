@@ -97,13 +97,19 @@ return function(G)
 		if not r then return end
 		return 1000 + r[1], G.things[r[1]][1], 1, quality(r[1]), false, r[2], r[3], false, 0, 0, 0, nil, r[4] or false
 	end
-	function GetLootRollItemLink(id) return G.rolling[id] and G.things[G.rolling[id][1]][1] end
+	function GetLootRollItemLink(id) return G.rolling[id] and (G.rolling[id].link or G.things[G.rolling[id][1]][1]) end
 	function GetLootRollTimeLeft() return 30000 end
 	RollOnLoot = call("roll")
 	C_Loot = { GetLootRollDuration = function() return 60000 end }
+	LOOT_ROLL_YOU_WON_NO_SPAM_NEED = "|HlootHistory:%d|h[Loot]|h: You (Need - %d, Main-Spec) Won: %s"
+	LOOT_ROLL_WON_NO_SPAM_GREED = "|HlootHistory:%1$d|h[Loot]|h: %2$s gets %4$s (\"Greed\" - %3$d)" -- (numbered, as in Russian)
+	LOOT_ROLL_ROLLED_NEED = "|HlootHistory:%d|h[Loot]|h: Need Roll - %d for %s by %s"
+	LOOT_ROLL_ALL_PASSED = "|HlootHistory:%d|h[Loot]|h: Everyone passed on: %s"
+	LOOT_ROLL_YOU_WON = "|HlootHistory:%d|h[Loot]|h: You won: %s"
+	LOOT_ROLL_WON = "|HlootHistory:%d|h[Loot]|h: %s won: %s"
 	C_LootHistory = { GetSortedInfoForDrop = function() return G.drop end }
 	function G.roll(id, thing, need, greed, transmog)
-		G.rolling[id] = { thing, need, greed, transmog }
+		G.rolling[id] = { thing, need, greed, transmog, link = G.links }
 		W.fireEvent("START_LOOT_ROLL", id, 60000)
 	end
 end

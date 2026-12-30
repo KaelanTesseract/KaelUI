@@ -181,11 +181,42 @@ check(place.cards[1].time.value == 30000, "the time left")
 W.fireEvent("MAIN_SPEC_NEED_ROLL", 11, 87, true)
 G.rolling[11] = nil
 W.fireEvent("CANCEL_LOOT_ROLL", 11)
-check(place.cards[1].result.text:find("87") and not place.cards[1].need:IsShown(), "the own number stays a moment")
+check(place.cards[1].who.text:find("87") and place.cards[1].result.text == "Waiting for the others" and not place.cards[1].need:IsShown(), "after the choice the card waits, with the own number")
+G.drop = { itemHyperlink = "Robe", rollInfos = { { state = 0, isSelf = true, roll = 87 } }, winner = { playerName = "Mira-Realm", playerClass = "MAGE", isSelf = false, state = 0, roll = 91 } }
+W.fireEvent("LOOT_HISTORY_UPDATE_DROP", 5, 1)
+check(place.cards[1].result.text:find("Mira") and place.cards[1].result.text:find("won: Need 91") and place.cards[1].who.text:find("87"), "who got it and with what number", place.cards[1].result.text)
 G.tick()
 check(shown(place.cards) == 1 and place.cards[1].id == 12, "then the next moves up")
+-- What drops elsewhere is told by the chat alone.
+local function Link(n) return "|cff1eff00|Hitem:" .. n .. "::::|h[Thing " .. n .. "]|h|r" end
+local function Say(form, ...) W.fireEvent("CHAT_MSG_LOOT", form:format(...)) end
+local function Card(id) for _, card in ipairs(place.cards) do if card:IsShown() and card.id == id then return card end end end
+W.fireEvent("CANCEL_ALL_LOOT_ROLLS")
+for id = 21, 24 do
+	G.links = Link(id)
+	G.roll(id, 3, true, true)
+	W.fireEvent("CANCEL_LOOT_ROLL", id)
+end
+G.links = nil
+Say(LOOT_ROLL_YOU_WON_NO_SPAM_NEED, 5, 66, Link(21))
+check(Card(21).result.text == "You won: Need 66", "you, from the chat", Card(21).result.text)
+W.fireEvent("CHAT_MSG_LOOT", "|HlootHistory:5|h[Loot]|h: Mira-Realm gets " .. Link(22) .. " (\"Greed\" - 12)")
+check(Card(22).result.text:find("Mira") and Card(22).result.text:find("Greed 12"), "somebody else, in a language with another order", Card(22).result.text)
+Say(LOOT_ROLL_ROLLED_NEED, 5, 44, Link(23), "Tom")
+check(Card(23).result.text == "Waiting for the others", "a number alone decides nothing")
+Say(LOOT_ROLL_WON, 5, "Tom", Link(23))
+check(Card(23).result.text:find("Tom") and Card(23).result.text:find("Need 44"), "the number told before belongs to the winner", Card(23).result.text)
+Say(LOOT_ROLL_ALL_PASSED, 5, Link(24))
+check(Card(24).result.text == "Everyone passed", "nobody")
+W.fireEvent("CHAT_MSG_LOOT", H.secret and H.secret("x") or "x")
+Card(24):GetScript("OnMouseUp")(Card(24), "RightButton")
+check(Card(24) == nil and shown(place.cards) == 3 and #G.errors == 0, "a right click closes it", G.errors[1])
+G.tick()
+check(not place:IsShown(), "after a few seconds they are gone")
 for id = 13, 17 do G.roll(id, 3, true, true) end
-check(shown(place.cards) == 4 and place.more.text:find("2"), "four at once, two waiting")
+check(shown(place.cards) == 4 and place.more.text:find("1"), "four at once, one waiting")
+W.fireEvent("CANCEL_LOOT_ROLL", 13)
+check(shown(place.cards) == 4 and not Card(13) and Card(17), "those still to decide come first")
 for _, look in ipairs({ "side", "haze", "card" }) do
 	db.rolls = look
 	K:RedrawWindows()

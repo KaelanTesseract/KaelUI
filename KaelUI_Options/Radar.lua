@@ -1,4 +1,4 @@
--- The totem radar: whether, how, when, and what it shows. (Only a shaman has it.)
+-- What only a shaman has: the ankh, and the totem radar with how, when, and what it shows.
 local _, O = ...
 local K = KaelUI
 local L = K.L
@@ -6,7 +6,7 @@ local UI = K.UI
 
 if not K:GetModule("Radar") then return end
 
-O.AddTab("radar", L["Totem radar"], function(page)
+O.AddTab("radar", (UnitClass("player")), function(page)
 	local function DB() return K:GetDB("Radar") end
 	local rows = O.Rows(page, -44, 38)
 	local function Row(label, key, choices)
@@ -16,6 +16,16 @@ O.AddTab("radar", L["Totem radar"], function(page)
 		end)
 	end
 	local function YesNo() return { { text = L["Show"], value = true }, { text = L["Leave out"], value = false } } end
+	local function Ankh(label, key, choices)
+		rows.Add(label, choices, function() return K:GetDB("Ankh") end, key, function()
+			K:RedrawAnkh()
+			page.Refresh()
+		end)
+	end
+	rows.Head(L["Ankh"])
+	Ankh(L["Reincarnation and ankhs"], "show", { { text = L["Always"], value = "always" }, { text = L["While it isn't ready"], value = "waiting" }, { text = L["No"], value = "no" } })
+	Ankh(L["Size of the ankh"], "size", { { text = "70 %", value = 0.7 }, { text = "85 %", value = 0.85 }, { text = "100 %", value = 1 }, { text = "115 %", value = 1.15 }, { text = "130 %", value = 1.3 },
+		{ text = "150 %", value = 1.5 } })
 	rows.Head(L["Where your totems stand"])
 	Row(L["Totem radar"], "on", { { text = L["On"], value = true }, { text = L["Off"], value = false } })
 	Row(L["Look"], "look", { { text = L["Glass"], value = "glass" }, { text = L["Compass"], value = "compass" }, { text = L["Arcs"], value = "arcs" }, { text = L["Sonar"], value = "sonar" },

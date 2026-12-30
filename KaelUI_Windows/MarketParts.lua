@@ -31,9 +31,11 @@ function M.PartsOf(item)
 	return best
 end
 
+-- So much is saved on each one by making it; false: nothing.
 function M.PartsCheaper(entry)
 	local parts = entry.price and entry.price > 0 and M.PartsOf(entry.item)
-	return parts and parts.cost and parts.cost < entry.price or false
+	local saved = parts and parts.cost and entry.price - math.floor(parts.cost + 0.5) or 0
+	return saved > 0 and saved
 end
 
 -- Their prices are asked for along with those of the favorites: the items, no vendor's goods, at most so many.
@@ -116,14 +118,14 @@ function M.DrawParts(about, entry, wanted, Look)
 	if not parts then return end
 	showing = math.min(MOST, #parts.needs)
 	local times = math.ceil(wanted / parts.count)
-	local top = -UNDER + M.PartsRoom() * LINE
+	local top = -UNDER + M.PartsRoom() * LINE - (showing < FIT and 10 or 0) -- (some air below the offers, where there is room)
 	title:SetPoint("TOPLEFT", about, "TOPLEFT", 14, top)
 	sum:SetPoint("TOPRIGHT", about, "TOPRIGHT", -18, top)
 	title:Show()
 	sum:Show()
-	local cheaper = parts.cost and entry.price and entry.price > 0 and parts.cost < entry.price
-	sum:SetText(parts.cost and L["%s each"]:format(UI.Coins(math.floor(parts.cost + 0.5))) .. (cheaper and ", " .. L["cheaper"] or "") or L["a price is missing"])
-	sum:SetTextColor(Style.Color(cheaper and "rep" or "muted"))
+	local saved = M.PartsCheaper(entry)
+	sum:SetText(parts.cost and L["%s each"]:format(UI.Coins(math.floor(parts.cost + 0.5))) .. (saved and " (-" .. UI.Coins(saved) .. ")" or "") or L["a price is missing"])
+	sum:SetTextColor(Style.Color(saved and "rep" or "muted"))
 	for i = 1, showing do
 		local item, count = parts.needs[i][1], parts.needs[i][2] * times
 		local row, price, vendor = Row(about, i), M.PlanPrice(item)

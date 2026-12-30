@@ -29,8 +29,9 @@ local WITHOUT = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true } -- (asked o
 local function Known(value) return value ~= nil and not issecretvalue(value) end
 
 -- Being brought back. The game tells of it only while the spell is cast. Whether it was finished then shows in somebody of the
--- group having cast such a spell just now: after that the dead one has a minute to say yes.
-local JUST, OFFER = 0.6, 60
+-- group having cast such a spell just now: after that the dead one has a minute to say yes. In a raid that cast often isn't told
+-- (too far away, or secret): a sign that stayed as long as the spell takes, ten seconds, counts as finished too.
+local JUST, LONG, OFFER = 1.2, 8.8, 60 -- (a change may be noticed up to a second late)
 local ended, revived = -JUST, -JUST -- (when the game last took back such a sign; when somebody finished such a spell)
 local revives
 local function Offered(cell)
@@ -44,16 +45,15 @@ local function Coming(unit)
 	return Known(now) and now or false
 end
 
-local function Rez(unit)
-	local cell = units[unit]
-	if not cell then return end
-	local now = Coming(unit)
+-- Asked anew each time a dead one is drawn: the event may name him by another unit ("party2" for "raid7"), or not come at all.
+local function Rez(cell, unit)
+	local now, time = Coming(unit), GetTime()
+	if now and not cell.coming then cell.since = time end
 	if cell.coming and not now then
-		cell.ended, ended = GetTime(), GetTime()
-		if ended - revived < JUST then Offered(cell) end
+		cell.ended, ended = time, time
+		if time - revived < JUST or time - (cell.since or time) >= LONG then Offered(cell) end
 	end
 	cell.coming = now
-	Mark(cell, "health")
 end
 
 local function Casted(spell)
@@ -67,14 +67,14 @@ local function Casted(spell)
 	for _, cell in pairs(units) do if cell.ended and now - cell.ended < JUST and not cell.coming then Offered(cell) end end
 end
 
-local function Forget(cell) cell.coming, cell.offered, cell.ended = false, nil, nil end
+local function Forget(cell) cell.coming, cell.offered, cell.ended, cell.since = false, nil, nil, nil end
 -- (perhaps somebody else stands behind the unit now)
 local function Meet(cell, unit)
 	local who = unit and UnitGUID(unit)
 	who = Known(who) and who or nil
 	if not who or who ~= cell.who then Forget(cell) end
 	cell.who = who
-	cell.coming = unit ~= nil and Coming(unit)
+	if unit then Rez(cell, unit) end
 end
 
 -- A summon that waits for a yes, was taken or turned down. (The ritual itself the game doesn't tell of.)
@@ -106,7 +106,7 @@ function parts.health(cell, unit)
 	ghost = Known(ghost) and ghost
 	local text = gone and L["Offline"] or ghost and L["Ghost"] or cell.dead and L["Dead"]
 	cell.health:SetValue(text and 0 or UnitHealth(unit))
-	if not text then Forget(cell) end -- (alive)
+	if not text then Forget(cell) elseif cell.dead then Rez(cell, unit) end -- (alive, or perhaps being brought back)
 	if cell.offered and GetTime() - cell.offered >= OFFER then cell.offered = nil end
 	if text then
 		cell.heal:SetValue(0)
@@ -258,7 +258,7 @@ function GR.Watch()
 		if event == "UNIT_SPELLCAST_SUCCEEDED" then
 			K.Safe(Casted, spell)
 		elseif event == "INCOMING_RESURRECT_CHANGED" then
-			K.Safe(Rez, unit)
+			MarkEach("health")
 		elseif event == "UNIT_PET" then -- (another one behind the same unit)
 			for one, cell in pairs(units) do
 				if cell.pet and Master(one) == unit then

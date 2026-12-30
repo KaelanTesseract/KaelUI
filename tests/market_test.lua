@@ -34,6 +34,7 @@ G.offers[901] = { { 1000, 10 }, { 1000, 10, 4 }, { 1200, 30 } }
 G.offers[903] = { { 90000, 1, 0, 71, 50000, "[Sword]" }, { nil, 1, 0, 72, 40000, "[Sword]" } }
 
 check("closed at first", not window:IsShown())
+K:GetDB("Windows").marketScan = false
 G.openMarket()
 check("opens with the auction house, whose own window is unseen", window:IsShown() and AuctionHouseFrame.alpha == 0)
 check("own auctions and bids are asked for", count("owned") == 1 and count("bids") == 1)
@@ -228,7 +229,7 @@ do
 	G.answer()
 	local parts = M.parts
 	check("a favorite that can be made shows from what", parts.title:IsShown() and parts.rows[1]:IsShown() and parts.rows[1].name:GetText():find("^40 x") and parts.rows[2].vendor and not (parts.rows[3] and parts.rows[3]:IsShown()), parts.rows[1] and parts.rows[1].name:GetText())
-	check("and that it is cheaper", parts.sum:GetText():find(L["cheaper"], 1, true) and plain(parts.sum:GetText()):find("^2s 4c"), plain(parts.sum:GetText()))
+	check("and that it is cheaper", plain(parts.sum:GetText()):find("^2s 4c") and plain(parts.sum:GetText()):find("(-" .. plain(K.UI.Coins(M.PartsCheaper({ item = 901, price = M.SeenPrice(901) }))) .. ")", 1, true), plain(parts.sum:GetText()))
 	press(parts.rows[2])
 	check("vendor's goods have no offers", parts.title:IsShown())
 	press(parts.rows[1])
@@ -244,6 +245,13 @@ do
 	for i = #G.calls, calls + 1, -1 do G.calls[i] = nil end
 	M.DrawMarket()
 	check("nothing where it can't be made", not parts.title:IsShown())
+	do -- the game's order isn't always by price
+		local before = G.offers[901]
+		G.offers[901] = { { 300, 2 }, { 100, 5 }, { 200, 1 }, { 100, 3, 1 } }
+		local list = M.Offers({ itemID = 901 })
+		check("offers from the cheapest up, equal prices as one", #list == 3 and list[1].price == 100 and list[1].count == 8 and list[1].mine == 1 and list[2].price == 200 and list[3].price == 300)
+		G.offers[901] = before
+	end
 	check("no errors with the favorites", #G.errors == 0, G.errors[1])
 	press(window.tabs[1])
 	G.answer()
@@ -413,6 +421,43 @@ press(window.read)
 press(window.go)
 check("a search of one's own comes first", not M.Scanned() and last():find("^browse"))
 G.answer()
+
+-- By itself at every visit
+press(window.tabs[3])
+check("one started by hand is not made up for", not M.Scanned())
+AuctionHouseFrame:Hide()
+W.fireEvent("AUCTION_HOUSE_CLOSED")
+G.openMarket()
+check("switched off: no scan by itself", not M.Scanned())
+AuctionHouseFrame:Hide()
+W.fireEvent("AUCTION_HOUSE_CLOSED")
+K:GetDB("Windows").marketScan = true
+G.moreFound = true
+G.openMarket()
+check("a visit starts a full scan", M.Scanned() ~= nil and window.read.label.text == L["Stop"])
+press(window.go)
+check("a search breaks it off", not M.Scanned())
+G.answer()
+press(window.tabs[3])
+check("and it is made up for away from the search", M.Scanned() ~= nil)
+G.answer()
+press(window.tabs[2])
+local asked = count("keys") + count("favorites")
+G.moreFound = false
+W.fireEvent("AUCTION_HOUSE_BROWSE_RESULTS_ADDED", page({ 902, 400 }))
+G.answer()
+check("then the favorites' prices", not M.Scanned() and count("keys") + count("favorites") > asked, count("keys") + count("favorites"))
+press(window.tabs[3])
+check("once is enough", not M.Scanned())
+AuctionHouseFrame:Hide()
+W.fireEvent("AUCTION_HOUSE_CLOSED")
+G.openMarket()
+press(window.game)
+check("not under the game's own window", not M.Scanned())
+AuctionHouseFrame:Hide()
+W.fireEvent("AUCTION_HOUSE_CLOSED")
+K:GetDB("Windows").marketScan = false
+G.openMarket()
 G.auctions = {}
 function GameTooltip:AddDoubleLine(a, b) G.tip[#G.tip + 1] = a .. " " .. b end
 G.tip = {}

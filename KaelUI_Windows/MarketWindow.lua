@@ -6,9 +6,10 @@ local L = K.L
 local UI, Style = K.UI, K.Style
 
 local PAD, WIDTH, ABOUT, BODY, FOOT, ROW, TOP = M.PAD, 1180, 370, 540, 48, 28, 132
+local HEAD = 74 -- (where the page without a list of ours begins)
 local SIDE, KIND = 184, 25 -- (the kinds of things on the left: how wide, how high a line)
 local OFFERS, RECENT = 9, 15 -- (so many offers at once; so many searches remembered)
-local TABS = { { "buy", "Buy" }, { "wish", "Favorites" }, { "sell", "Sell" }, { "mine", "My auctions" } }
+local TABS = { { "buy", "Buy" }, { "wish", "Favorites" }, { "sell", "Sell" }, { "mine", "My auctions" }, { "writs", "Writs" } } -- (the last one comes from another addon: Writs.lua)
 local QUALITIES = { { 6, 0 }, { 7, 1 }, { 8, 2 }, { 9, 3 }, { 10, 4 }, { 11, 5 } } -- (the game's filter, the quality)
 local LEFT = { [0] = "Under 30 minutes", [1] = "30 minutes to 2 hours", [2] = "2 to 12 hours", [3] = "Over 12 hours" }
 
@@ -50,6 +51,9 @@ local function Typed(copper) -- (a price as one would type it)
 	if rest > 0 or #words == 0 then words[#words + 1] = rest .. L["c"] end
 	return table.concat(words, " ")
 end
+
+-- Count and price stand further left where the last column holds words instead of a percentage.
+local function Shift() return tab == "buy" and 0 or tab == "wish" and 150 or 80 end
 
 local function ShareWord(share) return ("%d %%"):format(share * 100 + 0.5), share <= 0.9 and "rep" or share >= 1.2 and "warn" or "muted" end
 
@@ -115,9 +119,7 @@ local function Row(i)
 	row.name = UI.Text(row, "body")
 	row.name:SetWordWrap(false)
 	row.count = UI.Text(row, "note", "muted")
-	row.count:SetPoint("RIGHT", row, "RIGHT", -206, 0)
 	row.price = UI.Text(row, "note", "ink")
-	row.price:SetPoint("RIGHT", row, "RIGHT", -92, 0)
 	row.share = UI.Text(row, "note")
 	row.share:SetPoint("RIGHT", row, "RIGHT", -8, 0)
 	row:SetScript("OnEnter", function()
@@ -182,7 +184,9 @@ local function Paint()
 			for _, part in ipairs({ row.count, row.price, row.share }) do part:SetText("") end
 			Style.Font(row.name, item.title and "note" or "body")
 			row.name:SetPoint("LEFT", row, "LEFT", entry and 34 or 6, 0)
-			row.name:SetWidth(width - (entry and 290 or 20))
+			row.name:SetWidth(width - (entry and 290 + Shift() or 20))
+			row.count:SetPoint("RIGHT", row, "RIGHT", -206 - Shift(), 0)
+			row.price:SetPoint("RIGHT", row, "RIGHT", -92 - Shift(), 0)
 			if entry then
 				row.icon:SetTexture(entry.icon)
 				row.name:SetText(tab == "wish" and entry.want > 1 and ("%s  x%d"):format(entry.name, entry.want) or entry.name)
@@ -192,7 +196,7 @@ local function Paint()
 				local word, color = "", "muted"
 				if tab == "mine" then word, color = Status(entry) elseif tab == "sell" and M.VendorMore(entry) then word, color = L["Vendor more"], "warn"
 				elseif tab == "wish" and entry.count == 0 then word = L["none there"]
-				elseif tab == "wish" and M.PartsCheaper(entry) then word, color = L["cheaper to make"], "rep"
+				elseif tab == "wish" and M.PartsCheaper(entry) then word, color = L["cheaper to make"] .. ": -" .. Money(M.PartsCheaper(entry)), "rep"
 				elseif entry.share then word, color = ShareWord(entry.share) end
 				row.share:SetText(word)
 				row.share:SetTextColor(Style.Color(color))
@@ -382,7 +386,7 @@ local function DrawBuy(entry)
 		local count = Count(about.count)
 		local cost, got = M.CostOf(offers, count)
 		local asks = M.DealAsks()
-		Pair(1, L["%d pieces cost"]:format(got), Money(asks and asks.total or cost), "ink", 50)
+		Pair(1, got == 1 and L["1 piece costs"] or L["%d pieces cost"]:format(got), Money(asks and asks.total or cost), "ink", 50)
 		about.go.Word(asks and L["Buy for %s"]:format(Money(asks.total)) or sure == "buy" and L["Dear! Buy it anyway"] or L["Buy"])
 		about.go.SetUsable(got > 0 and got == count)
 	else
@@ -697,7 +701,7 @@ local function CreateFilters()
 		if i == 1 then
 			title.text:SetPoint("LEFT", title, "LEFT", own[2], 0)
 		else
-			title:SetPoint("TOPRIGHT", window, "TOPRIGHT", -right + own[2], -108)
+			title.x = -right + own[2]
 			title.text:SetPoint("RIGHT", title, "RIGHT", 0, 0)
 		end
 		title:SetScript("OnClick", function()
@@ -712,6 +716,7 @@ local function DrawTop()
 	local x = PAD - 7
 	for i, own in ipairs(TABS) do
 		local chip = window.tabs[i]
+		chip:SetShown(own[1] ~= "writs" or M.WritsReady())
 		chip.Set(L[own[2]], own[1] == tab)
 		chip:ClearAllPoints()
 		chip:SetPoint("TOPLEFT", window, "TOPLEFT", x, -40)
@@ -725,7 +730,10 @@ local function DrawTop()
 	for _, part in ipairs({ window.renew, window.hint }) do part:SetShown(tab == "wish" and #wishes > 0) end
 	window.titles[1]:SetPoint("TOPLEFT", window, "TOPLEFT", PAD + (buy and SIDE + 10 or 0), -108)
 	local names = { L["Item"], L["Count"], tab == "mine" and L["Price"] or L["Price each"], tab == "mine" and L["Status"] or L["of usual"] }
-	for i, title in ipairs(window.titles) do title.text:SetText(names[i]) end
+	for i, title in ipairs(window.titles) do
+		title.text:SetText(names[i])
+		if title.x then title:SetPoint("TOPRIGHT", window, "TOPRIGHT", title.x - (title.key ~= "share" and Shift() or 0), -108) end
+	end
 	window.check:SetShown(tab == "mine")
 	window.back:SetShown(tab == "mine")
 	window.sum:SetShown(tab == "mine")
@@ -757,9 +765,19 @@ function M.DrawMarket()
 		if chosen.wish and not chosen.wish.of then M.Want(chosen.wish.id, Count(about.count)) end
 		wishes = M.Favorites()
 	end
+	if tab == "writs" and not M.WritsReady() then tab = "buy" end
 	DrawTop()
 	local whole = window.Lay(WIDTH, TOP + BODY + FOOT)
 	room = whole - TOP - FOOT
+	local theirs = tab == "writs"
+	about:SetShown(not theirs)
+	window.pane:SetShown(not theirs)
+	for _, title in ipairs(window.titles) do title:SetShown(not theirs) end
+	M.PlaceWrits(theirs, PAD, HEAD, WIDTH - 2 * PAD, whole - HEAD - FOOT)
+	if theirs then
+		window.none:Hide()
+		return M.MarketSpace(false)
+	end
 	local side = tab == "buy" and SIDE + 10 or 0
 	local width = WIDTH - 2 * PAD - ABOUT - 14 - side
 	if side > 0 then DrawTree(room) end
@@ -812,6 +830,7 @@ function M.MarketTab(key)
 	menu:Hide()
 	window.pane.To(0)
 	about.bid:SetText("")
+	if key == "sell" or key == "mine" then M.OwedScan() end -- (the search's answers aren't needed there)
 	if key == "sell" then
 		things = M.SellThings()
 		if chosen.sell then return Choose(chosen.sell) end
@@ -831,6 +850,13 @@ local function SellFromBag(_, place)
 	for _, entry in ipairs(things) do if entry.id == M.KeyName(key) then return Choose(entry) end end
 end
 
+-- Words looked for from elsewhere.
+function M.SearchFor(words)
+	if tab ~= "buy" then M.MarketTab("buy") end
+	window.search:SetText(words)
+	Search()
+end
+
 local function FromLink(link)
 	if not window:IsShown() or not link or issecretvalue(link) or not IsModifiedClick("CHATLINK") or ChatFrameUtil.GetActiveWindow() then return end
 	local name = C_Item.GetItemInfo(link)
@@ -840,9 +866,7 @@ local function FromLink(link)
 		if info and info.isCommodity then return M.SetFavorite(key, true) end
 	end
 	if not name then return end
-	if tab ~= "buy" then M.MarketTab("buy") end
-	window.search:SetText(name)
-	Search()
+	M.SearchFor(name)
 end
 
 -- ---- following the game's window ---------------------------------------------------------------------------------------------------------------
@@ -851,8 +875,10 @@ function M.FollowMarket()
 	if not game then return end
 	if not game:IsShown() then flipped, window.closed = false, false end
 	local ours = M.DB().market ~= "game" and not flipped
+	if not ours then M.StopScan() end -- (the game's window would take its pages for what was searched there)
 	UI.Unseen(game, ours)
 	window:SetShown(ours and game:IsShown() and not window.closed or false)
+	if game:IsShown() and not ours then M.LeaveWrits() end
 	M.DrawMarket()
 end
 
@@ -869,7 +895,11 @@ local function Opened()
 	found, chosen, tab = nil, {}, "buy"
 	M.LoadRecipeData()
 	K.Safe(M.FollowMarket)
-	if window:IsShown() then M.AskOwned() end
+	if window:IsShown() then
+		M.AskOwned()
+		M.AutoScan()
+		M.DrawMarket()
+	end
 end
 
 -- ---- made once ------------------------------------------------------------------------------------------------------------------------------------

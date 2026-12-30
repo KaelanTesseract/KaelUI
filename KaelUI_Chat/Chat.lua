@@ -250,6 +250,7 @@ K:RegisterModule("Chat", {
 		if _G.CombatLogQuickButtonFrame_CustomTexture then _G.CombatLogQuickButtonFrame_CustomTexture:SetTexture(nil) end
 		hooksecurefunc("FCFTab_UpdateColors", PaintTab)
 		hooksecurefunc("FCFDock_UpdateTabs", C.LayRow)
+		if _G.FCF_SetChatWindowFontSize then hooksecurefunc("FCF_SetChatWindowFontSize", PaintAll) end -- (chosen in the chat's menu)
 		hooksecurefunc("FCF_OpenTemporaryWindow", DressAll) -- (a tab for a whisper: new, or used again with the game's size)
 		if _G.EventRegistry then EventRegistry:RegisterCallback("EditMode.Exit", PaintAll, dressed) end -- (the chat may have moved)
 		-- The game puts its own text size back when it reads the windows' settings.

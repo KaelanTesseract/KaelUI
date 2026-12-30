@@ -4,11 +4,12 @@ local K = KaelUI
 local L = K.L
 local UI, Style = K.UI, K.Style
 
-local TINY, MOST, SHOWN = 0.01, 4, 5 -- (at most four at once; your own number stays five seconds)
+local TINY, MOST = 0.01, 4 -- (at most four at once)
+local SHOWN, LATE = 8, 10 -- (seconds: who got it stays; how long after the end one waits for word of it)
 local WIDTH, HEIGHT, GAP = 300, 92, 8
 local PASS, NEED, GREED, TRANSMOG = 0, 1, 2, 4
 local holder
-local rolls = {} -- { id, time, number, wins }, the oldest first
+local rolls = {} -- { id, time, ends, number, over, winner }, the oldest first
 local wanted = {} -- link -> { need, greed, pass }
 
 local function Name()
@@ -20,18 +21,20 @@ local function Find(id)
 	for i, roll in ipairs(rolls) do if roll.id == id then return i, roll end end
 end
 
-local function Remove(id)
-	local i = Find(id)
-	if i then table.remove(rolls, i) end
+local function Remove(roll)
+	for i, one in ipairs(rolls) do if one == roll then table.remove(rolls, i) break end end
 	M.DrawRolls()
 end
+local function RemoveIn(roll, seconds) C_Timer.After(math.max(0.1, seconds), function() Remove(roll) end) end
 
 -- ---- one of them ----------------------------------------------------------------------------------------------------------
 local function CreateCard()
 	local card = CreateFrame("Frame", nil, holder)
 	card:EnableMouse(true)
 	card.ground = M.Ground(card)
-	card.tile = UI.Tile(card, 36, function() GameTooltip:SetLootRollItem(card.id) end, function()
+	card.tile = UI.Tile(card, 36, function()
+		if card.over and card.link then GameTooltip:SetHyperlink(card.link) else GameTooltip:SetLootRollItem(card.id) end
+	end, function()
 		if card.link and IsModifiedClick() then HandleModifiedItemClick(card.link) end
 	end)
 	card.tile:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -10)
@@ -49,6 +52,10 @@ local function CreateCard()
 	card.pass:SetPoint("LEFT", card.greed, "RIGHT", 6, 0)
 	card.result = UI.Text(card, "body")
 	card.result:SetPoint("BOTTOM", card, "BOTTOM", 0, 17)
+	card.result:SetWidth(WIDTH - 20)
+	card.result:SetWordWrap(false)
+	card.result:SetJustifyH("CENTER")
+	card:SetScript("OnMouseUp", function(_, button) if button == "RightButton" and card.over then Remove(card.roll) end end) -- (seen enough)
 	card.time = CreateFrame("StatusBar", nil, card)
 	card.time:SetHeight(2)
 	card.time:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 12, 3)
@@ -76,22 +83,37 @@ local function Info(roll)
 	return roll.name ~= nil
 end
 
+local WORDS = { need = "Need", greed = "Greed", transmog = "Transmog" }
+-- What became of it, and the colour of that.
+local function Result(roll)
+	local won = roll.winner
+	if not won then return roll.over and L["Waiting for the others"] or "", "muted" end
+	if won.nobody then return L["Everyone passed"], "muted" end
+	local with = (won.kind and L[WORDS[won.kind]] .. " " or "") .. (won.number or "")
+	if won.me then return with ~= "" and L["You won: %s"]:format(with) or L["You won"], "rep" end
+	local who = won.name
+	local color = won.class and not issecretvalue(won.class) and RAID_CLASS_COLORS[won.class]
+	if color and color.colorStr then who = ("|c%s%s|r"):format(color.colorStr, who) end
+	return with ~= "" and L["%s won: %s"]:format(who, with) or L["%s won"]:format(who), "ink"
+end
+
 local function DrawCard(card, roll, name)
 	if not Info(roll) then return false end
-	card.id, card.link, card.transmog = roll.id, roll.link, roll.transmog
+	card.id, card.link, card.transmog, card.over, card.roll = roll.id, roll.link, roll.transmog, roll.over, roll
 	card.ground.Set(name)
 	card.tile.Set(roll.texture, roll.count)
 	card.name:SetText(roll.name)
 	M.NameColor(card.name, roll.quality)
-	card.who:SetText(Who(roll.link))
-	for _, button in ipairs({ card.need, card.greed, card.pass, card.time }) do button:SetShown(not roll.number) end
+	card.who:SetText(roll.over and roll.number and not (roll.winner and roll.winner.me) and L["Your roll: %d"]:format(roll.number) or Who(roll.link))
+	for _, button in ipairs({ card.need, card.greed, card.pass, card.time }) do button:SetShown(not roll.over) end
 	card.need.SetUsable(roll.need)
 	card.greed.Word(roll.transmog and L["Transmog"] or L["Greed"])
 	card.greed.SetUsable(roll.greed)
 	local row = card.need:GetWidth() + card.greed:GetWidth() + card.pass:GetWidth() + 2 * 6
 	card.need:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", (WIDTH - row) / 2, 12) -- (the three together in the middle, whatever their words)
-	card.result:SetText(roll.number and L["Your roll: %d"]:format(roll.number) or "")
-	card.result:SetTextColor(Style.Color(roll.wins and "rep" or "bad"))
+	local words, color = Result(roll)
+	card.result:SetText(words)
+	card.result:SetTextColor(Style.Color(color))
 	card.time:SetMinMaxValues(0, math.max(1, roll.time))
 	card:Show()
 	return true
@@ -102,11 +124,18 @@ function M.DrawRolls()
 	local ours, name = M.DB().rolls ~= "game", Name()
 	holder:SetShown(ours and #rolls > 0)
 	if not ours then return end
+	-- Those you still have to decide on come first when there are more than fit.
+	local open, spare = 0, 0
+	for _, roll in ipairs(rolls) do if not roll.over then open = open + 1 end end
+	spare = math.max(0, MOST - open)
 	local shown, i = 0, 1
 	while shown < MOST and rolls[i] do
 		local card = holder.cards[shown + 1] or CreateCard()
 		holder.cards[shown + 1] = card
-		if DrawCard(card, rolls[i], name) then
+		if rolls[i].over and spare == 0 then
+			i = i + 1
+		elseif DrawCard(card, rolls[i], name) then
+			if rolls[i].over then spare = spare - 1 end
 			card:SetSize(WIDTH, HEIGHT)
 			card:ClearAllPoints()
 			card:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", 0, shown * (HEIGHT + GAP))
@@ -131,7 +160,66 @@ end
 -- ---- what happens ---------------------------------------------------------------------------------------------------------
 local function Add(id, time)
 	if Find(id) then return end
-	rolls[#rolls + 1] = { id = id, time = time or C_Loot.GetLootRollDuration(id) or 60000 }
+	time = time or C_Loot.GetLootRollDuration(id) or 60000
+	rolls[#rolls + 1] = { id = id, time = time, ends = GetTime() + time / 1000 }
+end
+
+-- You have chosen, or the time is over: the card stays until one knows who got it.
+local function Over(roll)
+	if roll.over then return end
+	roll.over = true
+	RemoveIn(roll, roll.ends - GetTime() + LATE)
+end
+local function Decide(roll, winner)
+	local known = roll.winner ~= nil
+	roll.winner = winner
+	roll.over = true
+	if not known then RemoveIn(roll, SHOWN) end
+end
+
+local function Short(name) return issecretvalue(name) and name or Ambiguate(name, "short") end
+
+-- The game's list of a boss's loot. Two of the same thing have a key each.
+local function FromList(drop, key)
+	local own
+	for _, roll in ipairs(rolls) do if roll.key == key then own = roll end end
+	for _, roll in ipairs(rolls) do
+		if not own and not roll.key and Info(roll) and M.SameThing(roll.link, drop.itemHyperlink) then own = roll end
+	end
+	if not own then return end
+	own.key = key
+	for _, one in ipairs(drop.rollInfos) do if one.isSelf and one.roll then own.number = one.roll end end
+	local won = drop.winner
+	if won then
+		Decide(own, { me = won.isSelf, name = Short(won.playerName), class = won.playerClass, number = won.roll, kind = M.RollKind(won.state) })
+	elseif drop.allPassed then
+		Decide(own, { nobody = true })
+	end
+end
+
+-- The chat says it for everything else.
+local function FromChat(message)
+	if issecretvalue(message) or #rolls == 0 then return end
+	local told = M.ReadRoll(message)
+	if not told then return end
+	for _, roll in ipairs(rolls) do
+		if not roll.key and not roll.winner and Info(roll) and M.SameThing(roll.link, told.link) then
+			local name = told.name and Short(told.name)
+			local me = not name or name == UnitName("player")
+			roll.said = roll.said or {}
+			if not told.over then
+				roll.said[me and 1 or name] = told
+				if me then roll.number = told.number end
+			elseif told.kind == "passed" then
+				Decide(roll, { nobody = true })
+			else
+				local before = roll.said[me and 1 or name] or told
+				local _, class = UnitClass(name or "player")
+				Decide(roll, { me = me, name = name, class = class, number = told.number or before.number, kind = told.kind or before.kind })
+			end
+			return M.DrawRolls()
+		end
+	end
 end
 
 local function ReadWanted(encounter, key)
@@ -143,6 +231,7 @@ local function ReadWanted(encounter, key)
 		if i then n[i] = n[i] + 1 end
 	end
 	wanted[drop.itemHyperlink] = n
+	FromList(drop, encounter .. ":" .. key)
 	M.DrawRolls()
 end
 
@@ -153,18 +242,21 @@ local on = {
 	end,
 	CANCEL_LOOT_ROLL = function(id)
 		local _, roll = Find(id)
-		if roll and not roll.number then Remove(id) end
+		if not roll then return end
+		if Info(roll) then Over(roll) M.DrawRolls() else Remove(roll) end
 	end,
 	CANCEL_ALL_LOOT_ROLLS = function()
-		rolls, wanted = {}, {}
+		for i = #rolls, 1, -1 do if not rolls[i].winner then table.remove(rolls, i) end end
+		wanted = {}
 		M.DrawRolls()
 	end,
-	MAIN_SPEC_NEED_ROLL = function(id, number, wins)
+	CHAT_MSG_LOOT = FromChat,
+	MAIN_SPEC_NEED_ROLL = function(id, number) -- (whether it wins may still change)
 		local _, roll = Find(id)
 		if not roll then return end
-		roll.number, roll.wins = number, wins
+		roll.number = number
+		Over(roll)
 		M.DrawRolls()
-		C_Timer.After(SHOWN, function() Remove(id) end)
 	end,
 	LOOT_HISTORY_UPDATE_DROP = ReadWanted,
 	PLAYER_ENTERING_WORLD = function()

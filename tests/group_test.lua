@@ -152,6 +152,25 @@ do -- being brought back
 	W.fireEvent("UNIT_HEALTH", tarokUnit)
 	G.tick()
 	check(tarok.value.text == L["Dead"], "dead once more: nothing left over")
+	-- In a raid: told of by another unit, or not at all, and without the cast.
+	local function quiet(on, event)
+		G.units[tarokUnit].raised = on
+		if event then W.fireEvent("INCOMING_RESURRECT_CHANGED", event) else W.fireEvent("UNIT_HEALTH", tarokUnit) end
+		G.tick()
+	end
+	quiet(true, "raid33")
+	check(tarok.value.text == L["Rez"] and tarok.rez:IsShown(), "told of by another unit of the same player")
+	G.now = G.now + 4
+	quiet(false, "raid33")
+	check(tarok.value.text == L["Dead"], "broken off after four seconds")
+	quiet(true)
+	check(tarok.value.text == L["Rez"], "no event at all: seen when he is drawn next")
+	G.now = G.now + 10
+	quiet(false)
+	check(tarok.value.text == L["Rezzed"] and tarok.rez:IsShown(), "stayed as long as the spell takes: finished, though nobody told of the cast")
+	G.now = G.now + 61
+	quiet(false)
+	check(tarok.value.text == L["Dead"], "and runs out too")
 	if name then C_Spell.GetSpellName = name end
 end
 check(brogar.holder:GetAttribute("type1") == "target" and brogar.holder:GetAttribute("type2") == "togglemenu" and ClickCastFrames[brogar.holder], "a click targets")

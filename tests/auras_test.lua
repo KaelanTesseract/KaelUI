@@ -113,7 +113,7 @@ local short = hammer()
 for _ = 1, 4 do table.remove(short.lines, 6) end
 G.fill(GameTooltip, short)
 for i, l in ipairs(GameTooltip.written) do
-	if l[1] == "Healing" or l[1] == "Spell damage" or l[1]:find("^Healing %+") then check(_G["GameTooltipTextLeft" .. i].font[2] == GameTooltipText.size and _G["GameTooltipTextRight" .. i].font[2] == GameTooltipText.size, "as big as the others: " .. l[1]) end
+	if l[1] == "Healing" or l[1] == "Spell damage" or l[1]:find("^Healing %+") then check(math.abs(_G["GameTooltipTextLeft" .. i].font[2] - GameTooltipText.size) < 0.1 and math.abs(_G["GameTooltipTextRight" .. i].font[2] - GameTooltipText.size) < 0.1, "as big as the others: " .. l[1]) end
 end
 GameTooltip.scripts.OnTooltipCleared(GameTooltip)
 local all = true

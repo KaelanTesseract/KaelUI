@@ -12,6 +12,7 @@ Frame.lua
 Goods.lua
 Vendor.lua
 Loot.lua
+RollResult.lua
 Rolls.lua
 Quests.lua
 Talk.lua
@@ -41,6 +42,7 @@ CraftWindow.lua
 Market.lua
 MarketFavorites.lua
 MarketWindow.lua
+Writs.lua
 Trainer.lua
 Inspect.lua
 Vault.lua

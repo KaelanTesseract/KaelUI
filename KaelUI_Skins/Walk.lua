@@ -11,7 +11,7 @@ local STRANGE = { -- (kinds of frames that draw themselves)
 	ScrollingMessageFrame = true, MessageFrame = true, MovieFrame = true, Browser = true, FogOfWarFrame = true, UnitPositionFrame = true, ColorSelect = true,
 }
 local seen = setmetatable({}, { __mode = "k" }) -- frame -> { piece = its refresh or true }
-local hooked = setmetatable({}, { __mode = "k" })
+local hooked, waits = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
 local function Dress(frame, piece)
 	local pieces = seen[frame]
@@ -48,16 +48,35 @@ local function Texture(frame, texture, bar)
 	end
 end
 
--- Dark words (made for parchment) and golden ones turn light; every other colour means something.
-local function Words(text)
+-- The game gives a text another font whenever it likes: ours comes back at once, not at the next click.
+local minded, busy = setmetatable({}, { __mode = "k" }), false
+local Words
+local function Mind(text)
+	if minded[text] then return end
+	minded[text] = true
+	local function Again()
+		if busy then return end
+		busy = true
+		K.Safe(Words, text)
+		busy = false
+	end
+	hooksecurefunc(text, "SetFontObject", Again)
+	hooksecurefunc(text, "SetFont", Again)
+end
+
+function Words(text)
 	local file, size, flags = text:GetFont()
 	local ours = Style.File("text")
-	if type(size) == "number" and size > 0 and file ~= ours then Style.Face(text, size, flags) end
+	if type(size) == "number" and size > 0 and file ~= ours then
+		local was = busy
+		busy = true
+		K.Safe(Style.Face, text, size, flags)
+		busy = was
+	end
+	Mind(text)
 	local r, g, b = text:GetTextColor()
 	if issecretvalue(r) or type(r) ~= "number" then return end
-	local dark = r * 0.3 + g * 0.59 + b * 0.11 < 0.36 and math.max(r, g, b) - math.min(r, g, b) < 0.45
-	local gold = r > 0.9 and g > 0.7 and g < 0.9 and b < 0.2
-	if dark or gold then text:SetTextColor(Style.Color("ink")) end
+	if M.Lighter(r, g, b) then text:SetTextColor(Style.Color("ink")) end
 end
 
 -- The nine pieces of a frame's edge. Whose edge it is decides what comes in its place: a window's ground or a soft patch.
@@ -84,8 +103,9 @@ local function Regions(frame, bar, ...)
 		local region = select(i, ...)
 		if not region:IsForbidden() and region:GetObjectType() == "Texture" then Texture(frame, region, bar) end
 	end
-	-- (A button that changes its font under the mouse keeps the game's, or it would jump; ours have fonts of their own.)
-	local label = frame:IsObjectType("Button") and (seen[frame].button or seen[frame].tab or frame:GetHighlightFontObject()) and frame:GetFontString()
+	-- (A button that changes its font under the mouse has one for each state.)
+	local label = frame:IsObjectType("Button") and (seen[frame].button or seen[frame].tab or frame:GetNormalFontObject() or frame:GetHighlightFontObject()) and frame:GetFontString()
+	if label and not (seen[frame].button or seen[frame].tab) then K.Safe(M.TwinWords, frame) end
 	for i = 1, select("#", ...) do
 		local region = select(i, ...)
 		if region ~= label and not region:IsForbidden() and region:GetObjectType() == "FontString" then Words(region) end
@@ -93,9 +113,16 @@ local function Regions(frame, bar, ...)
 end
 
 function Walk(frame, parent, root)
-	if frame:IsForbidden() or not frame:IsShown() then return end
+	if frame:IsForbidden() then return end
 	local kind = frame:GetObjectType()
 	if STRANGE[kind] or M.skip[frame] then return end
+	if not frame:IsShown() then
+		if not waits[frame] then -- (it may show without a click)
+			waits[frame] = true
+			frame:HookScript("OnShow", function() M.Soon(frame, root) end)
+		end
+		return
+	end
 	if parent and parent.PortraitContainer == frame then return frame:SetAlpha(0) end
 	if not seen[frame] then seen[frame] = {} end
 	Edge(frame, parent, root)
@@ -146,7 +173,7 @@ local function Run()
 	waiting = {}
 	for frame, root in pairs(now) do
 		if frame == root then K.Safe(M.Dress, root)
-		elseif frame:IsVisible() then K.Safe(Walk, frame, nil, root) end
+		elseif frame:IsVisible() then K.Safe(Walk, frame, frame:GetParent(), root) end
 	end
 end
 function M.Soon(frame, root)

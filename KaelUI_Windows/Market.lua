@@ -14,6 +14,7 @@ local waiting -- the search that waits for its turn
 local checks = {} -- the item keys whose prices are still to be asked for; or what else can wait, as a function
 local others = {} -- [key's name] = { the cheapest of the others, when }
 local deal, post -- what is being bought; what the game wants confirmed before it goes up
+local owed -- the scan of this visit was broken off by a search: it is made up for later
 local scan, AskScan -- a full scan: { best = { [item] = price }, count, asked = when, wants = the next page }; asks for that page
 local said, bad -- the last word about buying and posting
 
@@ -56,10 +57,16 @@ function M.Queue(fn) -- (after what already waits)
 	Next()
 end
 
+-- Somebody else asks now: a scan would lose its pages.
+function M.BreakScan()
+	owed = owed or scan and scan.auto
+	M.StopScan()
+end
+
 -- M.browsing: whose answer the game's search holds, "buy", "favorites" or "game" (its own favourites).
 -- ask: words, low, high, filters = { [number] = true }, category.
 function M.SearchMarket(ask)
-	M.StopScan() -- (its pages would be gone)
+	M.BreakScan()
 	said = nil
 	local filters = {}
 	for filter in pairs(ask.filters) do filters[#filters + 1] = filter end
@@ -114,13 +121,18 @@ end
 function M.Offers(key)
 	local list, info = {}, C_AuctionHouse.GetItemKeyInfo(key, false)
 	if info and info.isCommodity then
+		local at = {}
 		for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(key.itemID) do
 			local own = C_AuctionHouse.GetCommoditySearchResultInfo(key.itemID, i)
-			local last = list[#list]
-			if own and last and last.price == own.unitPrice then
-				last.count, last.mine = last.count + own.quantity, last.mine + own.numOwnerItems
-			elseif own then list[#list + 1] = { price = own.unitPrice, count = own.quantity, mine = own.numOwnerItems } end
+			local same = own and at[own.unitPrice]
+			if same then
+				same.count, same.mine = same.count + own.quantity, same.mine + own.numOwnerItems
+			elseif own then
+				same = { price = own.unitPrice, count = own.quantity, mine = own.numOwnerItems }
+				at[own.unitPrice], list[#list + 1] = same, same
+			end
 		end
+		table.sort(list, function(a, b) return a.price < b.price end) -- (the game's own order isn't always by price)
 		return list, true
 	end
 	for i = 1, C_AuctionHouse.GetNumItemSearchResults(key) do
@@ -379,6 +391,15 @@ function M.FullScan()
 	Watch(scan)
 end
 
+-- The one of each visit.
+function M.AutoScan()
+	if scan or not M.DB().marketScan then return end
+	owed, M.browsing = false, nil
+	M.FullScan()
+	scan.auto = true
+end
+function M.OwedScan() if owed then M.AutoScan() end end
+
 local function ScanPage(results)
 	if not scan or not scan.asked then return end
 	for _, own in ipairs(results) do
@@ -396,9 +417,10 @@ local function ScanPage(results)
 		M.KeepPrice(item, price)
 		n = n + 1
 	end
-	scan = nil
+	scan, owed = nil, false
 	K:GetShared("Prices").scanned = time()
 	Say(L["Full scan done: %d prices."]:format(n))
+	M.FavoritesAfterScan()
 end
 
 function M.Scanned() return scan and scan.count end
@@ -467,7 +489,7 @@ local SAYS = {
 		if not scan then Say(L["The search didn't work. Try again."], true) end
 	end,
 	AUCTION_HOUSE_CLOSED = function()
-		waiting, checks, deal, post, scan, said = nil, {}, nil, nil, nil, nil
+		waiting, checks, deal, post, scan, said, owed = nil, {}, nil, nil, nil, nil, false
 		M.ForgetFavoritePrices()
 		M.ForgetPlanPrices()
 	end,
